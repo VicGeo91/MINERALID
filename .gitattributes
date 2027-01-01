@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.png binary
+*.woff2 binary
+*.jpg binary
+*.bin binary
+*.wasm binary
+docs/foto/ort.wasm.min.js -text

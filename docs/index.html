@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<!-- El navegador solo deja cargar archivos de la propia app. Únicas conexiones externas, para la ubicación: los mapas del IGME y, si fallan, Macrostrat -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://mapas.igme.es https://macrostrat.org; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MineralID</title>
+<meta name="description" content="Clasificación de rocas y minerales por análisis químico y foto, sin conexión.">
+<meta name="theme-color" content="#F2F3F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12161B" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="iconos/icono-192.png">
+<link rel="stylesheet" href="estilos.css">
+<script defer src="vendor/xlsx.full.min.js"></script>
+<script defer src="js/motor.js"></script>
+<script defer src="js/almacen.js"></script>
+<script defer src="js/interfaz.js"></script>
+<script defer src="js/movil.js"></script>
+<script defer src="js/foto_roca.js"></script>
+<script defer src="js/norma.js"></script>
+<script defer src="js/roca.js"></script>
+<script defer src="js/alteracion.js"></script>
+<script defer src="js/trazas.js"></script>
+<script defer src="js/exportar.js"></script>
+<script defer src="js/pantalla_trazas.js"></script>
+<script defer src="js/guia.js"></script>
+<script defer src="js/libre.js"></script>
+<script defer src="js/pantalla_libre.js"></script>
+<script defer src="js/temperatura.js"></script>
+<script defer src="js/pantalla_temperatura.js"></script>
+<script defer src="js/pantalla_roca.js"></script>
+<script defer src="js/pantalla_almacen.js"></script>
+<script defer src="js/pantalla_guia.js"></script>
+<script defer src="js/igme.js"></script>
+<script defer src="js/respaldo.js"></script>
+<script defer src="js/minerales.js"></script>
+<script defer src="js/ubicacion.js"></script>
+<script type="module" src="js/instalacion.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand">
+    <h1>MineralID</h1>
+    <p>Rocas y minerales por análisis químico, foto y ubicación</p>
+  </header>
+
+  <div class="aviso-app" id="aviso-version" role="status" hidden>
+    <span>Hay una versión nueva. Tus análisis se conservan.</span>
+    <button class="btn primary" id="version-go" type="button">Actualizar</button>
+  </div>
+  <div class="aviso-app" id="aviso-instalar" hidden>
+    <span>Instala MineralID para usarla sin conexión.</span>
+    <button class="btn primary" id="instalar-go" type="button">Instalar</button>
+  </div>
+  <p class="estado-red" id="estado-red" role="status"></p>
+
+  <div class="tabs" role="tablist" aria-label="Módulos">
+    <button class="tab" role="tab" id="tab-roca" data-tab="roca" aria-selected="true" aria-controls="panel-roca"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 15.5 7 8l6-3.5 6 4 1.5 7-5 4.5h-8zM7 8l5 4.5 7-4M12 12.5l-1 7.5"/></svg><span>Química<br class="solo-movil"> de roca</span></button>
+    <button class="tab" role="tab" id="tab-quimica" data-tab="quimica" aria-selected="false" aria-controls="panel-quimica" tabindex="-1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 14.5h9"/></svg><span>Química<br class="solo-movil"> mineral</span></button>
+    <button class="tab" role="tab" id="tab-foto" data-tab="foto" aria-selected="false" aria-controls="panel-foto" tabindex="-1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.5L9 5.5h6L16.5 8H20a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.3" r="3.5"/></svg>Foto</button>
+    <button class="tab" role="tab" id="tab-ubicacion" data-tab="ubicacion" aria-selected="false" aria-controls="panel-ubicacion" tabindex="-1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>Ubicación</button>
+  </div>
+
+  <p id="al-aviso" class="banner no" role="alert" hidden></p>
+  <dialog id="al-dlg" aria-labelledby="al-h">
+    <div class="rc-guia-cab"><h2 id="al-h">Mis análisis</h2><button class="btn" id="al-x" type="button">Cerrar</button></div>
+    <div class="ex-cuerpo">
+      <form id="al-guardar"><p class="hint" id="al-n"></p><label for="al-nombre"><strong>Guardarlo con este nombre</strong></label>
+        <div class="al-linea"><input type="text" id="al-nombre" maxlength="80" autocomplete="off" placeholder="Granitos de Gredos"><button class="btn primary" type="submit">Guardar</button></div></form>
+      <p id="al-msg" class="hint" role="status" aria-live="polite"></p>
+      <ul id="al-lista"></ul>
+      <p class="hint">Se guardan solo en este dispositivo y se abren sin conexión. Se pierden si borras los datos del navegador o desinstalas la app: para tener una copia, usa «Exportar a Excel».</p>
+    </div>
+  </dialog>
+
+  <main>
+    <section id="panel-roca" role="tabpanel" aria-labelledby="tab-roca" class="wrap">
+      <div class="rc">
+        <div><button type="button" class="btn" data-mis="roca" hidden>Mis análisis</button></div>
+        <fieldset class="rc-preg"><legend>¿La roca está sana o alterada?</legend><div class="rc-ops">
+          <button type="button" class="btn rc-op" data-rc="estado" data-v="sana" aria-pressed="false"><b>Sana</b><small>Conserva sus minerales originales</small></button>
+          <button type="button" class="btn rc-op" data-rc="estado" data-v="alterada" aria-pressed="false"><b>Alterada</b><small>Pórfido, epitermal, meteorización…</small></button>
+        </div></fieldset>
+        <fieldset class="rc-preg" id="rc-alterada" hidden><legend>¿De qué ambiente es o qué quieres saber?</legend><div class="rc-ops">
+          <button type="button" class="btn rc-op" data-rc="ambiente" data-v="porfido" aria-pressed="false"><b>Pórfido</b><small>Cobre, molibdeno u oro en intrusivos</small></button>
+          <button type="button" class="btn rc-op" data-rc="ambiente" data-v="baja" aria-pressed="false"><b>Epitermal de baja sulfuración</b><small>Vetas con adularia y cuarzo</small></button>
+          <button type="button" class="btn rc-op" data-rc="ambiente" data-v="alta" aria-pressed="false"><b>Epitermal de alta sulfuración</b><small>Alunita, caolinita, sílice porosa</small></button>
+          <button type="button" class="btn rc-op" data-rc="ambiente" data-v="mesotermal" aria-pressed="false"><b>Mesotermal</b><small>Oro orogénico en zonas de cizalla</small></button>
+          <button type="button" class="btn rc-op" data-rc="ambiente" data-v="sulfuros" aria-pressed="false"><b>Sulfuros masivos</b><small>Volcánicos, como la Faja Pirítica</small></button>
+          <button type="button" class="btn rc-op" data-rc="ambiente" data-v="iocg" aria-pressed="false"><b>IOCG</b><small>Óxidos de hierro con cobre y oro</small></button>
+          <button type="button" class="btn rc-op" data-rc="ambiente" data-v="greisen" aria-pressed="false"><b>Greisen</b><small>Granitos con estaño, wolframio o litio</small></button>
+          <button type="button" class="btn rc-op" data-rc="ambiente" data-v="sedex" aria-pressed="false"><b>SEDEX</b><small>Cinc y plomo en sedimentos con dolomita</small></button>
+          <button type="button" class="btn rc-op" data-rc="ambiente" data-v="peridotita" aria-pressed="false"><b>Peridotita o serpentinita</b><small>Fondo oceánico y ofiolitas</small></button>
+          <button type="button" class="btn rc-op" data-rc="ambiente" data-v="meteorizacion" aria-pressed="false"><b>Meteorización</b><small>Suelos, saprolitos y lateritas</small></button>
+          <button type="button" class="btn rc-op" data-rc="ambiente" data-v="protolito" aria-pressed="false"><b>Volcánica: saber qué era</b><small>El nombre de la roca antes de alterarse</small></button>
+          <button type="button" class="btn rc-op" data-rc="ambiente" data-v="nose" aria-pressed="false"><b>No lo sé</b><small>Calculo lo que permitan los datos</small></button>
+        </div></fieldset>
+        <fieldset class="rc-preg" id="rc-tipo" hidden><legend>¿Qué tipo de roca es?</legend><div class="rc-ops">
+          <button type="button" class="btn rc-op" data-rc="tipo" data-v="volcanica" aria-pressed="false"><b>Volcánica</b><small>Basalto, andesita, riolita…</small></button>
+          <button type="button" class="btn rc-op" data-rc="tipo" data-v="plutonica" aria-pressed="false"><b>Plutónica</b><small>Gabro, diorita, granito…</small></button>
+          <button type="button" class="btn rc-op" data-rc="tipo" data-v="detritica" aria-pressed="false"><b>Arenisca o lutita</b><small>Sedimentaria detrítica</small></button>
+          <button type="button" class="btn rc-op" data-rc="tipo" data-v="carbonatada" aria-pressed="false"><b>Caliza o dolomía</b><small>Sedimentaria carbonatada</small></button>
+          <button type="button" class="btn rc-op" data-rc="tipo" data-v="metamorfica" aria-pressed="false"><b>Metamórfica</b><small>Pizarra, esquisto, gneis…</small></button>
+        </div></fieldset>
+        <div id="rc-meta" class="rc-meta" hidden>
+          <fieldset class="rc-preg"><legend>¿De qué roca viene?</legend><div class="rc-ops">
+            <button type="button" class="btn rc-op" data-rc="origen" data-v="volcanica" aria-pressed="false"><b>Volcánica</b></button>
+            <button type="button" class="btn rc-op" data-rc="origen" data-v="plutonica" aria-pressed="false"><b>Plutónica</b></button>
+            <button type="button" class="btn rc-op" data-rc="origen" data-v="detritica" aria-pressed="false"><b>Arenisca o lutita</b></button>
+            <button type="button" class="btn rc-op" data-rc="origen" data-v="carbonatada" aria-pressed="false"><b>Caliza o dolomía</b></button>
+            <button type="button" class="btn rc-op" data-rc="origen" data-v="nose" aria-pressed="false"><b>No lo sé</b></button>
+          </div></fieldset>
+          <fieldset class="rc-preg"><legend>¿Qué textura tiene?</legend><div class="rc-ops">
+            <button type="button" class="btn rc-op" data-rc="textura" data-v="pizarra" aria-pressed="false"><b>Pizarra</b></button>
+            <button type="button" class="btn rc-op" data-rc="textura" data-v="esquisto" aria-pressed="false"><b>Esquisto</b></button>
+            <button type="button" class="btn rc-op" data-rc="textura" data-v="gneis" aria-pressed="false"><b>Gneis</b></button>
+            <button type="button" class="btn rc-op" data-rc="textura" data-v="masiva" aria-pressed="false"><b>Sin foliación</b></button>
+            <button type="button" class="btn rc-op" data-rc="textura" data-v="" aria-pressed="false"><b>No lo sé</b></button>
+          </div></fieldset>
+        </div>
+        <p id="rc-nose" class="banner" hidden>Sin saber la roca de origen no puedo elegir el diagrama, y uno equivocado daría un nombre falso. Si dudas entre dos, prueba las dos y compara.</p>
+
+        <div id="rc-datos" class="load" hidden>
+          <p class="hint" id="rc-usa"></p>
+          <div class="paste">
+            <label for="rc-paste"><strong>Pega aquí tu tabla de Excel</strong></label>
+            <p class="hint">Con la fila de los nombres (Muestra, SiO2, Al2O3…). Una muestra por fila, en % en peso. Puedes añadir oro, tierras raras y otras trazas, o pegar una tabla solo con ellas: escribe la unidad en la cabecera (Au ppb, La ppm…).</p>
+            <textarea id="rc-paste" rows="3" spellcheck="false" placeholder="Muestra	SiO2	Al2O3	FeOT	MgO	CaO	Na2O	K2O	LOI"></textarea>
+            <div class="actions"><button class="btn primary" id="rc-paste-go" type="button">Clasificar la tabla</button><button class="btn" id="rc-ejemplo" type="button">Ver un ejemplo</button><button class="btn" id="rc-ej-tr" type="button">Ejemplo con trazas</button></div>
+          </div>
+          <label class="drop" id="rc-drop" for="rc-file"><strong>Elegir un archivo</strong><span>CSV, TSV, XLSX o XLS</span></label>
+          <input class="sr" type="file" id="rc-file" accept=".csv,.tsv,.txt,.xlsx,.xls,.xlsm,text/csv,text/tab-separated-values,text/plain,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+          <div class="sheet-pick" id="rc-hojas" hidden><label for="rc-hoja">Hoja del libro</label><select id="rc-hoja"></select></div>
+          <details class="tool"><summary>Introducir una muestra a mano</summary><div class="tool-body">
+            <label class="name-field"><span>Nombre de la muestra</span><input type="text" id="rc-man-name" autocomplete="off" placeholder="Muestra 1"></label>
+            <div class="grid-ox" id="rc-grid"></div>
+            <details class="more" id="rc-mas"><summary>Oro, tierras raras y otras trazas</summary><p class="hint">En ppm, salvo el oro, el platino y el paladio, que van en ppb. 1 g/t de oro son 1000 ppb. Si el laboratorio da «&lt;5», escríbelo igual.</p><div class="grid-ox" id="rc-grid-tr"></div></details>
+            <p class="hint">Deja en blanco lo que no hayas medido. El hierro, por separado (Fe₂O₃ y FeO) o como FeO total. LOI es la pérdida por calcinación.</p>
+            <div class="actions"><button class="btn primary" id="rc-man-go" type="button">Clasificar</button></div>
+          </div></details>
+        </div>
+        <div id="rc-notas" class="rc-notas" role="status" aria-live="polite"></div>
+        <div id="rc-res" class="rc-res" hidden>
+          <div class="res-head"><div><h2 id="rc-h">Roca de cada muestra</h2><p class="sum" id="rc-sum"></p></div>
+            <div class="actions"><button class="btn" id="rc-export" type="button">Exportar a Excel</button><button class="btn" id="rc-guardar" data-guardar="roca" type="button">Guardar análisis</button><button class="btn" id="rc-volver" type="button" hidden></button><button class="btn" id="rc-vaciar" type="button">Limpiar datos</button></div></div>
+          <p class="sum exp-msg" role="status" aria-live="polite"></p>
+          <p class="hint" id="rc-ej-fuente" hidden></p>
+          <div id="rc-lista" class="list"></div>
+          <fieldset class="rc-preg" id="rc-elegir"></fieldset>
+          <div id="rc-dias" class="rc-dias"></div>
+          <details id="rc-libre" class="rc-grant" hidden><summary>Gráfico libre</summary>
+            <p class="hint">Elige tú qué va en cada eje. Solo coloca tus datos: no da nombres ni ambientes. <button type="button" class="q" data-guia="libre" aria-label="Qué es: gráfico libre">?</button></p>
+            <div class="rc-vers"><button type="button" class="btn rc-ver" data-li="xy" aria-pressed="true">Dos ejes</button><button type="button" class="btn rc-ver" data-li="tri" aria-pressed="false">Triangular</button><button type="button" class="btn rc-ver" data-li="harker" aria-pressed="false">Harker: todo frente a la sílice</button></div>
+            <div id="li-ops"></div>
+            <div id="li-res" class="rc-dias"></div>
+          </details>
+          <details id="rc-temp" class="rc-grant" hidden><summary>Temperatura del magma</summary>
+            <p class="hint">Calculada con el circonio y el fósforo de la roca. Es una estimación. <button type="button" class="q" data-guia="temperatura" aria-label="Qué es: temperatura del magma">?</button></p>
+            <div id="tp-res"></div>
+          </details>
+          <details id="rc-grant" class="rc-grant" hidden><summary>Comparar con una muestra sana (isocona de Grant)</summary>
+            <p class="hint">Qué es y cómo se lee <button type="button" class="q" data-guia="grant" aria-label="Qué es: isocona de Grant">?</button></p>
+            <div class="rc-gr-ops">
+              <label for="rc-gr-o"><span>Muestra sana</span><select id="rc-gr-o"></select></label>
+              <label for="rc-gr-a"><span>Muestra alterada</span><select id="rc-gr-a"></select></label>
+              <label for="rc-gr-k"><span>Óxido que no se ha movido</span><select id="rc-gr-k"></select></label>
+            </div>
+            <div id="rc-gr-res"></div>
+          </details>
+          <details id="rc-trazas" class="rc-grant" hidden><summary>Oro, tierras raras y trazas</summary>
+            <div class="rc-gr-ops"><label for="tr-m"><span>Muestra destacada</span><select id="tr-m"></select></label></div>
+            <div id="tr-res" class="tr-res"></div>
+          </details>
+          <button class="btn primary" id="rc-todos" type="button" hidden>Exportar todos los gráficos</button>
+        </div>
+        <p id="rc-falta" class="banner" role="status" aria-live="polite" hidden></p>
+        <button class="btn primary solo-movil" id="rc-add" type="button">+ Añadir análisis</button>
+        <button id="rc-ayuda" type="button" aria-label="Guía de los diagramas" title="Guía de los diagramas">?</button>
+        <dialog id="ex-dlg" aria-labelledby="ex-h">
+          <div class="rc-guia-cab"><h2 id="ex-h">Exportar diagrama</h2><button class="btn" id="ex-x" type="button">Cerrar</button></div>
+          <div class="ex-cuerpo">
+            <p id="ex-que"></p>
+            <fieldset><legend>Formato</legend><div class="ex-ops">
+              <label><input type="radio" name="ex-tipo" value="jpg" checked><span><b>JPG</b><small>Ocupa poco</small></span></label>
+              <label><input type="radio" name="ex-tipo" value="png"><span><b>PNG</b><small>Líneas más limpias</small></span></label>
+              <label><input type="radio" name="ex-tipo" value="pdf"><span><b>PDF</b><small>Hoja A4</small></span></label>
+            </div></fieldset>
+            <fieldset><legend>Calidad</legend><div class="ex-ops">
+              <label><input type="radio" name="ex-cal" value="normal"><span><b>Normal</b><small>150 ppp, para enviar</small></span></label>
+              <label><input type="radio" name="ex-cal" value="alta" checked><span><b>Alta</b><small>300 ppp, para informes</small></span></label>
+              <label><input type="radio" name="ex-cal" value="maxima"><span><b>Máxima</b><small>600 ppp, para imprimir</small></span></label>
+            </div></fieldset>
+            <p id="ex-como" class="hint" hidden></p>
+            <div class="actions"><button class="btn primary" id="ex-go" type="button">Guardar</button><button class="btn" id="ex-todos" type="button">Todos los gráficos</button></div>
+            <p id="ex-msg" class="hint" role="status" aria-live="polite"></p>
+          </div>
+        </dialog>
+        <dialog id="rc-guia" aria-labelledby="rc-guia-h">
+          <div class="rc-guia-cab"><h2 id="rc-guia-h">Guía de los diagramas</h2><button class="btn" id="rc-guia-x" type="button">Cerrar</button></div>
+          <div id="rc-guia-lista"></div>
+        </dialog>
+      </div>
+    </section>
+
+    <section id="panel-quimica" role="tabpanel" aria-labelledby="tab-quimica" class="wrap" hidden>
+      <div class="gbar solo-pc"><div id="gtabs" class="gtabs" role="group" aria-label="Pestañas del análisis"></div><select id="g-open" aria-label="Abrir la pestaña de otro grupo"></select></div>
+      <div id="paso1" class="wrap">
+      <div class="load">
+        <div class="solo-movil m-barra"><button class="btn" id="carga-volver" type="button">← Volver</button><h2>Añadir análisis</h2></div>
+        <label class="drop" id="drop" for="file-in">
+          <strong><span class="solo-pc">Arrastra aquí tu análisis o toca para elegir el archivo</span><span class="solo-movil">Elegir un archivo</span></strong>
+          <span id="drop-sub">CSV, TSV, XLSX o XLS. Una muestra por fila, en % en peso: óxidos (SiO2, Al2O3…) o elementos (S, Fe, Cu…).</span>
+        </label>
+        <input class="sr" type="file" id="file-in" accept=".csv,.tsv,.txt,.xlsx,.xls,.xlsm,text/csv,text/comma-separated-values,text/tab-separated-values,text/plain,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+        <div class="sheet-pick" id="sheet-pick" hidden>
+          <label for="sheet-sel">Hoja del libro</label>
+          <select id="sheet-sel"></select>
+        </div>
+
+        <div class="fld">
+          <label for="fe-modo">Hierro del análisis</label>
+          <select id="fe-modo" aria-describedby="fe-hint">
+            <option value="">Como viene en la tabla</option>
+            <option value="fe2">Hierro 2: Fe²⁺ (FeO)</option>
+            <option value="fe3">Hierro 3: Fe³⁺ (Fe₂O₃)</option>
+            <option value="total">Hierro total</option>
+          </select>
+          <p class="hint" id="fe-hint"></p>
+        </div>
+
+        <div class="paste">
+          <label for="paste-in"><strong>Pega aquí tu tabla de Excel</strong></label>
+          <p class="hint">Copia las celdas en Excel, con la fila de los nombres (Muestra, SiO2, Al2O3… o Muestra, S, Fe, Cu…), toca el recuadro y <span class="solo-pc">pulsa Ctrl+V</span><span class="solo-movil">mantén pulsado para pegar</span>. El análisis sale solo.</p>
+          <textarea id="paste-in" rows="4" spellcheck="false" placeholder="Muestra	SiO2	Al2O3	CaO	Na2O	K2O"></textarea>
+          <div class="actions"><button class="btn" id="paste-go" type="button">Analizar la tabla</button></div>
+        </div>
+
+        <details class="tool">
+          <summary>Introducir una muestra a mano</summary>
+          <div class="tool-body">
+            <label class="name-field"><span>Nombre de la muestra</span><input type="text" id="man-name" autocomplete="off" placeholder="Muestra 1"></label>
+            <div class="grid-ox" id="grid-ox"></div>
+            <details class="more"><summary>Elementos (sulfuros y metales): S, Fe, Cu, Pb, Zn…</summary><p class="hint">En % en peso del elemento. No los mezcles con óxidos.</p><div class="grid-ox" id="grid-el"></div></details>
+            <details class="more"><summary>Otros óxidos: ZrO2, SnO2, WO3, PbO…</summary><div class="grid-ox" id="grid-more"></div></details>
+            <p class="hint">Deja en blanco lo que no hayas medido. Admite coma o punto decimal. F y Cl van en % en peso del elemento.</p>
+            <div class="actions"><button class="btn primary" id="man-go" type="button"><span class="solo-pc">Buscar el grupo</span><span class="solo-movil">Identificar</span></button></div>
+          </div>
+        </details>
+
+        <div class="actions">
+          <button class="btn" id="tpl-copy" type="button">Copiar plantilla</button>
+        </div>
+      </div>
+
+      <p class="aviso-fijo">Cada análisis debe ser de un solo mineral. Para una roca entera usa la pestaña Química de roca.</p>
+
+      <div id="notes" role="status" aria-live="polite"></div>
+
+      <div class="res-head solo-pc">
+        <div>
+          <h2 id="res-title">Grupo de cada muestra</h2>
+          <p class="sum" id="res-sum"></p>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="send-all" type="button">Analizar todos los grupos</button>
+          <button class="btn" id="res-copy" type="button">Copiar tabla</button>
+          <button class="btn" id="res-export" type="button" hidden>Exportar a Excel</button>
+          <button class="btn" id="res-examples" type="button">Ejemplos</button>
+          <button class="btn" data-mis="mineral" type="button" hidden>Mis análisis</button>
+          <button class="btn" id="res-guardar" data-guardar="mineral" type="button">Guardar análisis</button>
+          <button class="btn" id="res-clear" type="button">Limpiar datos</button>
+        </div>
+      </div>
+      <p class="sum exp-msg" role="status" aria-live="polite"></p>
+      <div id="banner" class="banner" hidden></div>
+      <div id="list" class="solo-pc"></div>
+      <div id="movil" class="wrap solo-movil">
+        <div><h2 id="m-titulo">Muestras</h2><p class="sum" id="m-sum"></p></div>
+        <div class="actions"><button class="btn" data-mis="mineral" type="button" hidden>Mis análisis</button><button class="btn" id="m-guardar" data-guardar="mineral" type="button" hidden>Guardar análisis</button><button class="btn" id="m-vaciar" type="button" hidden>Limpiar datos</button></div>
+        <div id="m-hoja"></div>
+        <select id="m-filtro" aria-label="Filtrar por mineral" hidden></select>
+        <div id="m-lista" class="m-lista"></div>
+        <button class="btn" id="m-mas" type="button" hidden>Ver más</button>
+        <details class="tool"><summary>Opciones</summary><div class="tool-body m-op">
+          <button class="btn" id="m-hierro" type="button">Hierro: como viene en la tabla</button>
+          <button class="btn" id="m-export" type="button" hidden>Exportar a Excel</button>
+        </div></details>
+        <details class="tool"><summary>Ayuda</summary><div class="tool-body" id="m-ayuda-cuerpo"></div></details>
+        <button class="btn primary" id="m-add" type="button">+ Añadir análisis</button>
+      </div>
+      </div>
+
+      <div id="paso2" class="wrap" hidden>
+        <div id="groups" class="groups" role="group" aria-label="Grupos"></div>
+        <div class="res-head">
+          <div><h2 id="g-title"></h2><p class="sum" id="g-how"></p></div>
+          <div class="actions">
+            <button class="btn primary" id="g-add" type="button">Añadir muestra a mano</button>
+            <button class="btn" id="g-copy" type="button">Copiar tabla</button>
+            <button class="btn" id="g-export" type="button" hidden>Exportar a Excel</button>
+          </div>
+        </div>
+        <p class="sum exp-msg" role="status" aria-live="polite"></p>
+        <ul class="g-sum" id="g-sum" aria-label="Minerales encontrados"></ul>
+        <p class="sum" id="g-fit"></p>
+        <div id="g-table" class="list scroll"></div>
+      </div>
+
+      <div id="fallback" hidden>
+        <p>El navegador no deja copiar con el botón. El texto ya está seleccionado: cópialo con Ctrl+C o mantén pulsado.</p>
+        <textarea id="fallback-ta" readonly rows="6" aria-label="Texto para copiar"></textarea>
+      </div>
+      <div class="foot" id="foot"></div>
+    </section>
+
+    <section id="panel-foto" role="tabpanel" aria-labelledby="tab-foto" hidden>
+      <div class="wrap">
+        <div class="ph-modo" role="radiogroup" aria-label="Qué quieres reconocer">
+          <label><input type="radio" name="ph-modo" value="roca" checked><span><b>Roca</b><small>19 rocas de campo</small></span></label>
+          <label><input type="radio" name="ph-modo" value="mineral"><span><b>Mineral</b><small>141 minerales</small></span></label>
+        </div>
+        <div class="ph-botones solo-movil">
+          <button class="btn primary" id="ph-cam-go" type="button">Hacer foto</button>
+          <button class="btn" id="ph-gal-go" type="button">Elegir de la galería</button>
+          <button class="btn" id="ph-nueva" type="button" hidden>Empezar con otra muestra</button>
+          <p class="hint">Hasta 4 fotos de la misma muestra, con luz natural y sin flash. Mejor sobre una superficie fresca, sin alterar.</p>
+        </div>
+        <input class="sr" type="file" id="ph-cam" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
+        <label class="drop solo-pc" id="ph-drop" for="ph-in">
+          <strong>Haz una foto a la muestra o elige una</strong>
+          <span>Hasta 4 fotos de la misma muestra, con luz natural y sin flash. Mejor sobre una superficie fresca, sin alterar.</span>
+        </label>
+        <input class="sr" type="file" id="ph-in" accept="image/*" multiple>
+        <div class="actions"><button class="btn" id="ph-eg" type="button">Probar con una foto de ejemplo</button></div>
+        <p id="ph-msg" class="banner" role="status" aria-live="polite" hidden></p>
+        <div id="ph-tools" class="wrap" hidden>
+          <p class="sum">Arrastra y usa el zoom para que la muestra llene el cuadro: solo se analiza lo que se ve dentro.</p>
+          <div id="ph-list" class="ph-list"></div>
+          <div class="actions"><button class="btn primary" id="ph-go" type="button">Identificar</button></div>
+          <p class="hint">La primera vez descarga unos 72 MB: mejor con wifi. Después funciona sin conexión.</p>
+        </div>
+        <div id="ph-res" class="wrap" hidden>
+          <div><h2 id="ph-verd"></h2><p class="sum" id="ph-sub"></p></div>
+          <div class="ph-pruebas">
+            <h3>Pruebas de visu</h3>
+            <div id="m-pruebas" class="m-pruebas solo-movil"></div>
+            <div id="m-respuestas" class="m-respuestas solo-movil" role="group" aria-label="Respuestas" hidden></div>
+            <div class="ph-obs solo-pc">
+              <div class="fld"><label for="ph-dur">Dureza</label><select id="ph-dur"><option value="">Sin probar</option><option value="una">Se raya con la uña (menos de 2,5)</option><option value="nav">Se raya con la navaja, no con la uña</option><option value="vid">Raya el vidrio (más de 5,5)</option><option value="cua">Raya el cuarzo (más de 7)</option></select></div>
+              <div class="fld"><label for="ph-raya">Color de la raya</label><select id="ph-raya"><option value="">Sin probar</option><option value="blanca">Blanca o incolora</option><option value="gris">Gris</option><option value="negra">Negra</option><option value="roja">Roja o rosada</option><option value="marrón">Marrón</option><option value="amarilla">Amarilla u ocre</option><option value="naranja">Naranja</option><option value="verde">Verde</option><option value="azul">Azul</option></select></div>
+              <div class="fld"><label for="ph-brillo">Brillo</label><select id="ph-brillo"><option value="">Sin indicar</option><option value="met">Metálico</option><option value="nomet">No metálico</option></select></div>
+              <div class="fld"><label for="ph-acido">Ácido clorhídrico diluido y frío</label><select id="ph-acido"><option value="">Sin probar</option><option value="si">Burbujea mucho</option><option value="poco">Burbujea poco o solo en polvo</option><option value="no">No burbujea</option></select></div>
+              <div class="fld"><label for="ph-iman">Imán</label><select id="ph-iman"><option value="">Sin probar</option><option value="si">Lo atrae</option><option value="no">No lo atrae</option></select></div>
+            </div>
+          </div>
+          <div id="ph-sitio" class="ph-sitio"></div>
+          <ol id="ph-cand" class="ph-cand"></ol>
+        </div>
+        <details class="more" id="ph-sobre-roca"><summary>Qué rocas reconoce y con cuánto acierto</summary>
+          <p>Medido con 5.594 fotos de afloramientos que la red no había visto: la roca correcta sale <b>la primera en el 47 %</b> y <b>entre las tres primeras en el 71 %</b>. Es menos que con los minerales: úsalo como orientación y confirma con las pruebas de campo.</p>
+          <p>Cuando da un 70 % o más, acierta el 89 %, pero eso pasa en una de cada seis fotos. Por debajo del 40 % solo acierta el 28 %, y entonces la app dice que la foto no basta.</p>
+          <p><b>Se le dan mejor:</b> conglomerado (65 %), granito (63 %), basalto (60 %), sílex (58 %), arenisca (57 %), travertino (55 %) y gneis (54 %).</p>
+          <p><b>Le cuestan:</b> serpentinita (50 %), lutita (47 %), mármol (43 %), yeso (41 %), gabro (39 %), caliza (39 %), esquisto (34 %), pizarra (30 %) y filita (30 %).</p>
+          <p><b>No te fíes en:</b> dolomía (9 %, a menudo la llama caliza: usa el ácido), riolita (18 %) y cuarcita (20 %: usa la dureza).</p>
+          <p>No conoce otras rocas, como diorita, andesita, toba volcánica, brecha o anfibolita: si le enseñas una, elegirá la más parecida.</p>
+        </details>
+        <details class="more" id="ph-sobre-mineral" hidden><summary>Qué minerales reconoce y con cuánto acierto</summary>
+          <p>Medido con 4.326 fotos que la red no vio al aprender: el mineral correcto sale <b>el primero en el 53 %</b> y <b>entre los tres primeros en el 74 %</b>. Cuando da un 70 % o más, acierta el 85 %; por debajo del 35 %, solo el 26 %.</p>
+          <p>Con tus fotos puede acertar menos: al aprender de una colección y probar con la otra, el correcto quedó entre los tres primeros entre el 43 % y el 68 % de las veces.</p>
+          <p><b>Se le dan bien:</b> malaquita, azurita, crocoíta, dioptasa, piromorfita, rodocrosita, wulfenita, ágata, ámbar. <b>Le cuestan:</b> oligoclasa, pirrotina, augita, blenda, apatito, calcopirita, tetraedrita, moscovita y baritina. En esos, las pruebas de visu son imprescindibles.</p>
+          <p><b>141 minerales y variedades:</b> Acantita (argentita), Actinolita, Adamita, Albita, Almandino, Amatista (cuarzo), Amazonita (microclina), Andalucita, Andradita, Anglesita, Apatito, Aragonito, Arsenopirita, Arsénico, Atacamita, Augita, Auricalcita, Azufre, Azurita, Baritina, Berilo, Bismuto, Blenda (esfalerita), Boracita, Bournonita, Brasilianita, Calcedonia, Calcita, Calcopirita, Calcosina, Cancrinita, Casiterita, Cavansita, Celestina, Cerusita, Cianita, Cinabrio, Circón, Cobaltita, Cobre, Corindón, Cornalina (calcedonia), Covellina, Creedita, Crisoberilo, Crisocola, Crisoprasa (calcedonia), Crocoíta, Cromita, Cuarzo, Cuprita, Danburita, Datolita, Descloizita, Diamante, Dioptasa, Diópsido, Dolomita, Egirina, Epidota, Eritrina, Escapolita, Escorodita, Espesartina, Espinela, Espodumena, Estibina, Estilbita, Etringita, Eudialita, Fluorita, Fosfofilita, Franckeíta, Galena, Goethita, Grafito, Grosularia, Hedenbergita, Hematites, Hemimorfita, Hornblenda, Ilmenita, Jade nefrita, Jaspe, Labradorita, Lazurita (lapislázuli), Legrandita, Limonita, Ludlamita, Magnetita, Malaquita, Manganita, Marcasita, Microclina, Millerita, Mimetita, Molibdenita, Moscovita, Natrolita, Oligoclasa, Olivino, Olmiíta, Oro, Oropimente, Ortosa, Pectolita, Pirargirita, Pirita, Piromorfita, Pirrotina, Plata, Pollucita, Prehnita, Proustita, Rodocrosita, Rodonita, Rosasita, Rutilo, Scheelita, Siderita, Smithsonita, Sílex, Tetraedrita, Titanita, Topacio, Tremolita, Turmalina, Uvarovita, Vanadinita, Vauxita, Vesubiana (idocrasa), Vivianita, Wavellita, Wolframita, Wollastonita, Wulfenita, Yeso, Zoisita, Ágata, Ámbar, Ópalo.</p>
+          <p>No reconoce rocas ni minerales fuera de esa lista: si le enseñas uno, elegirá el más parecido.</p>
+        </details>
+        <details class="more"><summary>Galerías para comparar</summary>
+          <ul class="ph-gal">
+            <li><a href="https://www.mineralogia.es/" target="_blank" rel="noopener">Galería de Minerales FMF</a>: unas 144.000 fotos, con un álbum de España, Portugal y Marruecos.</li>
+            <li><a href="https://web.ua.es/es/lpa/minerales-visu/" target="_blank" rel="noopener">Minerales «De Visu», Universidad de Alicante</a>: muestras de prácticas con sus rasgos.</li>
+            <li><a href="https://www.mindat.org" target="_blank" rel="noopener">Mindat</a>: la mayor base de datos de minerales y yacimientos.</li>
+            <li><a href="https://info.igme.es/media/Pdfs/ColeMineCastillaLaMancha.pdf" target="_blank" rel="noopener">Museo Geominero: minerales de Castilla-La Mancha</a> (PDF).</li>
+            <li><a href="https://docta.ucm.es/bitstreams/317ba5b8-db4c-43eb-b0db-dc9a19169722/download" target="_blank" rel="noopener">Reconocimiento de visu, UCM</a> (PDF): 20 minerales y 7 rocas.</li>
+            <li><a href="https://docta.ucm.es/bitstreams/9aa0e5f0-b476-4beb-9700-9ee892de74c6/download" target="_blank" rel="noopener">Microscopía de minerales opacos, UCM</a> (PDF): sulfuros y óxidos al microscopio, no de visu.</li>
+            <li><a href="https://www.geovirtual2.cl/Mineral/000mincontenido.htm" target="_blank" rel="noopener">Colección virtual de minerales, Geovirtual</a>.</li>
+            <li><a href="https://www.foro-minerales.com/forum/viewforum.php?f=38" target="_blank" rel="noopener">Foro de Mineralogía Formativa</a>: para preguntar a aficionados y expertos.</li>
+            <li><a href="https://commons.wikimedia.org/wiki/Category:Minerals" target="_blank" rel="noopener">Wikimedia Commons: minerales</a>, con la licencia de cada foto.</li>
+          </ul>
+        </details>
+        <details class="more"><summary>De dónde salen las fotos con las que aprendió</summary>
+          <p>MineralImage5k (Nesteruk y otros, 2023), fotos del Museo Mineralógico Fersman, licencia MIT. Fotos de Rob Lavinsky, <a href="https://www.irocks.com" target="_blank" rel="noopener">iRocks.com</a>, licencia CC BY-SA 3.0. La página no contiene las fotos, solo lo que la red aprendió de ellas. Foto de ejemplo: malaquita, Rob Lavinsky, iRocks.com, CC BY-SA 3.0, reducida.</p>
+          <p><b>Rocas:</b> 5.594 fotos de Wikimedia Commons y Flickr, buena parte de James St. John, con licencia CC0, dominio público, CC BY o CC BY-SA. <a href="creditos.html">Autor, licencia y enlace de cada una</a>. Foto de ejemplo: <a href="https://commons.wikimedia.org/wiki/File:Quartz-pebble_conglomerate_(Upper_Paleozoic;_Salt_Creek_gravel_bar_clast,_Haynes,_Ohio,_USA)_2.jpg" target="_blank" rel="noopener">conglomerado, James St. John</a>, CC BY 2.0, reducida.</p>
+          <p> Red base: SigLIP (Google), licencia Apache 2.0.</p>
+        </details>
+        <p class="cr-enlace"><a href="creditos.html">Créditos de las fotos: autor, licencia y enlace</a></p>
+      </div>
+    </section>
+
+    <section id="panel-ubicacion" role="tabpanel" aria-labelledby="tab-ubicacion" hidden>
+      <div class="wrap ub">
+        <div class="ub-pedir">
+          <button class="btn primary" id="ub-gps" type="button">Usar mi ubicación</button>
+          <p class="hint">Al pulsar, las coordenadas se envían al IGME para consultar su mapa. Si no responde, se envían redondeadas a unos 100 m a Macrostrat, que tiene un mapa menos detallado. A nadie más.</p>
+          <details class="tool">
+            <summary>Escribir coordenadas</summary>
+            <div class="tool-body">
+              <div class="ub-coord">
+                <div class="fld"><label for="ub-lat">Latitud</label><input type="text" id="ub-lat" autocomplete="off" placeholder="40,21"></div>
+                <div class="fld"><label for="ub-lon">Longitud</label><input type="text" id="ub-lon" autocomplete="off" placeholder="-5,09"></div>
+              </div>
+              <p class="hint">Grados decimales. Al oeste de Greenwich, la longitud es negativa. También puedes pegar las dos juntas en la primera casilla.</p>
+              <div class="actions"><button class="btn" id="ub-go" type="button">Consultar</button></div>
+            </div>
+          </details>
+        </div>
+        <p id="ub-msg" class="banner" role="status" aria-live="polite" hidden></p>
+        <div id="ub-res" class="ub-res" hidden>
+          <p class="sum" id="ub-punto"></p>
+          <div class="ub-caja"><h3 id="ub-titulo">Unidad geológica (GEODE)</h3><div id="ub-geode" class="ub-geode" aria-live="polite"></div><div id="ub-aviso" class="note" hidden></div></div>
+          <div class="ub-caja" id="ub-min-caja" hidden><h3>Minerales esperables</h3><div id="ub-minerales" class="ub-min"></div></div>
+          <div class="ub-caja"><h3>MAGNA 50</h3><div id="ub-magna"></div></div>
+          <div class="ub-caja"><h3>Indicios mineros a menos de 10 km</h3><div id="ub-indicios"></div></div>
+          <p class="hint" id="ub-escala">Mapas a escala 1:50.000: cerca de un contacto, la roca real puede ser la de la unidad vecina.</p>
+          <div id="ub-cita" class="foot"></div>
+        </div>
+        <details class="tool" id="ub-guardados" hidden>
+          <summary>Puntos guardados</summary>
+          <div class="tool-body"><p class="hint">Se guardan en este dispositivo y se ven sin conexión. Hasta 50.</p><ul id="ub-lista" class="ub-lista"></ul><div class="actions"><button class="btn" id="ub-borrar" type="button">Borrar todos</button></div></div>
+        </details>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

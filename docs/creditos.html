@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Créditos de las fotos · MineralID</title>
+<meta name="description" content="Autor, licencia y enlace de cada foto de roca con la que aprendió MineralID.">
+<meta name="theme-color" content="#F2F3F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12161B" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="iconos/icono-192.png">
+<link rel="stylesheet" href="estilos.css">
+<script defer src="js/creditos.js"></script>
+</head>
+<body class="cr-pagina">
+<div class="wrap cr">
+  <header>
+    <p><a href="index.html">Volver a MineralID</a></p>
+    <h1>Créditos de las fotos</h1>
+    <p class="cr-intro">MineralID aprendió a reconocer rocas con fotos que otras personas publicaron con licencia abierta. La app no contiene esas fotos, solo lo que la red aprendió de ellas. Aquí está cada una, con su autor, su licencia y el enlace al original. Se redujeron y recortaron para el entrenamiento.</p>
+  </header>
+  <main>
+    <div class="cr-filtros">
+      <div class="fld"><label for="cr-roca">Roca</label><select id="cr-roca"></select></div>
+      <div class="fld" id="cr-uso-caja" hidden><label for="cr-uso">Uso permitido</label><select id="cr-uso"><option value="">Todas</option><option value="libres">Libres</option><option value="no_comercial">No comercial</option></select></div>
+      <div class="fld"><label for="cr-busca">Buscar autor o título</label><input type="text" id="cr-busca" autocomplete="off"></div>
+    </div>
+    <p class="cr-cuenta" id="cr-cuenta" role="status" aria-live="polite"></p>
+    <ul class="cr-lista" id="cr-lista"></ul>
+    <button class="btn" id="cr-mas" type="button" hidden>Mostrar más</button>
+    <h2>Fotos de minerales</h2>
+    <p>MineralImage5k (Nesteruk y otros, 2023), fotos del Museo Mineralógico Fersman, licencia MIT. Fotos de Rob Lavinsky, <a href="https://www.irocks.com" target="_blank" rel="noopener">iRocks.com</a>, licencia CC BY-SA 3.0.</p>
+  </main>
+</div>
+</body>
+</html>
