@@ -59,7 +59,7 @@ function render() {
   $('res-sum').textContent = rows.length ? `${plural(rows.length)} en ${found.length} grupo${found.length === 1 ? '' : 's'}. Toca un grupo para desplegarlo.` : 'Sin muestras cargadas';
   pintarBanner('Estás viendo composiciones teóricas de minerales puros, solo para probar. Carga o pega tu tabla para analizar tus muestras.');
   $('res-examples').hidden = state.example;
-  $('res-copy').hidden = !rows.length; $('res-clear').hidden = $('res-guardar').hidden = state.example || !(rows.length + state.min.length);
+  $('res-copy').hidden = !rows.length; $('res-clear').hidden = state.example || !(rows.length + state.min.length);
   $('res-export').hidden = !rows.length; expSay('');
   $('send-all').hidden = !found.length;
   const classes = [...new Set(Object.values(GROUPS).map(G => G.cls))];

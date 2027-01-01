@@ -71,7 +71,7 @@ const MOVIL = (() => {
       : '<div class="empty list"><p>Aún no hay análisis. Añade el tuyo o mira cómo funciona con los ejemplos.</p><button class="btn" type="button" id="m-ejemplos">Ver ejemplos</button></div>';
     $('m-mas').hidden = ver.length <= limite;
     $('m-mas').textContent = `Ver más (quedan ${ver.length - limite})`;
-    $('m-export').hidden = !l.length; $('m-vaciar').hidden = $('m-guardar').hidden = state.example || !l.length;
+    $('m-export').hidden = !l.length; $('m-vaciar').hidden = state.example || !l.length;
     $('m-hierro').textContent = $('fe-modo').value ? $('fe-modo').selectedOptions[0].textContent : 'Hierro: como viene en la tabla';
     expSay('');
   }

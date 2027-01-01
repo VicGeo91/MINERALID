@@ -66,6 +66,7 @@
   <dialog id="al-dlg" aria-labelledby="al-h">
     <div class="rc-guia-cab"><h2 id="al-h">Mis análisis</h2><button class="btn" id="al-x" type="button">Cerrar</button></div>
     <div class="ex-cuerpo">
+      <p class="hint" id="al-nada" hidden></p>
       <form id="al-guardar"><p class="hint" id="al-n"></p><label for="al-nombre"><strong>Guardarlo con este nombre</strong></label>
         <div class="al-linea"><input type="text" id="al-nombre" maxlength="80" autocomplete="off" placeholder="Granitos de Gredos"><button class="btn primary" type="submit">Guardar</button></div></form>
       <p id="al-msg" class="hint" role="status" aria-live="polite"></p>
@@ -77,7 +78,7 @@
   <main>
     <section id="panel-roca" role="tabpanel" aria-labelledby="tab-roca" class="wrap">
       <div class="rc">
-        <div><button type="button" class="btn" data-mis="roca" hidden>Mis análisis</button></div>
+        <div class="actions"><button type="button" class="btn" data-mis="roca">Mis análisis</button><button type="button" class="btn" data-guardar="roca">Guardar análisis</button></div>
         <fieldset class="rc-preg"><legend>¿La roca está sana o alterada?</legend><div class="rc-ops">
           <button type="button" class="btn rc-op" data-rc="estado" data-v="sana" aria-pressed="false"><b>Sana</b><small>Conserva sus minerales originales</small></button>
           <button type="button" class="btn rc-op" data-rc="estado" data-v="alterada" aria-pressed="false"><b>Alterada</b><small>Pórfido, epitermal, meteorización…</small></button>
@@ -267,7 +268,7 @@
           <button class="btn" id="res-copy" type="button">Copiar tabla</button>
           <button class="btn" id="res-export" type="button" hidden>Exportar a Excel</button>
           <button class="btn" id="res-examples" type="button">Ejemplos</button>
-          <button class="btn" data-mis="mineral" type="button" hidden>Mis análisis</button>
+          <button class="btn" data-mis="mineral" type="button">Mis análisis</button>
           <button class="btn" id="res-guardar" data-guardar="mineral" type="button">Guardar análisis</button>
           <button class="btn" id="res-clear" type="button">Limpiar datos</button>
         </div>
@@ -277,7 +278,7 @@
       <div id="list" class="solo-pc"></div>
       <div id="movil" class="wrap solo-movil">
         <div><h2 id="m-titulo">Muestras</h2><p class="sum" id="m-sum"></p></div>
-        <div class="actions"><button class="btn" data-mis="mineral" type="button" hidden>Mis análisis</button><button class="btn" id="m-guardar" data-guardar="mineral" type="button" hidden>Guardar análisis</button><button class="btn" id="m-vaciar" type="button" hidden>Limpiar datos</button></div>
+        <div class="actions"><button class="btn" data-mis="mineral" type="button">Mis análisis</button><button class="btn" id="m-guardar" data-guardar="mineral" type="button">Guardar análisis</button><button class="btn" id="m-vaciar" type="button" hidden>Limpiar datos</button></div>
         <div id="m-hoja"></div>
         <select id="m-filtro" aria-label="Filtrar por mineral" hidden></select>
         <div id="m-lista" class="m-lista"></div>

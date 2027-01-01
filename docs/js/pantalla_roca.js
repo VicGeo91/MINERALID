@@ -133,7 +133,7 @@ const PANTALLA_ROCA = (() => {
     $('rc-h').textContent = todas ? 'Oro, tierras raras y trazas' : base() === 'protolito' ? 'Qué roca era cada muestra' : alt() ? 'Alteración de cada muestra' : 'Roca de cada muestra';
     st.sel = Math.min(st.sel, res.length - 1);
     $('rc-sum').textContent = `${plural(res.length)}${st.ejemplo ? '. Ejemplos con análisis publicados' : ''}. ${todas ? 'Sin óxidos no puedo proponer la roca ni la alteración.' : 'Es una propuesta: contrástala con la muestra.'}`;
-    $('rc-vaciar').hidden = $('rc-guardar').hidden = !!st.ejemplo; $('rc-volver').hidden = !st.ejemplo; $('rc-volver').textContent = st.propias ? 'Volver a mis datos' : 'Quitar el ejemplo';
+    $('rc-vaciar').hidden = !!st.ejemplo; $('rc-volver').hidden = !st.ejemplo; $('rc-volver').textContent = st.propias ? 'Volver a mis datos' : 'Quitar el ejemplo';
     $('rc-ej-fuente').hidden = !st.ejemplo; $('rc-ej-fuente').textContent = st.ejemplo;
     $('rc-lista').innerHTML = res.map(tarjeta).join('');
     pintarElegir();

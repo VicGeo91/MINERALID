@@ -3,8 +3,8 @@
 const PANTALLA_ALMACEN = (() => {
   const dlg = $('al-dlg');
   const TIPOS = {
-    roca: { panel: 'panel-roca', titulo: 'Química de roca', datos: PANTALLA_ROCA.datos, pon: PANTALLA_ROCA.pon, n: d => d.filas.length },
-    mineral: { panel: 'panel-quimica', titulo: 'Química mineral', datos: datosMineral, pon: ponMineral, n: d => d.rows.length + d.min.filter(m => !d.rows.some(r => r.sent === m.id)).length }
+    roca: { panel: 'panel-roca', titulo: 'Química de roca', datos: PANTALLA_ROCA.datos, ejemplo: () => !!PANTALLA_ROCA.st.ejemplo, pon: PANTALLA_ROCA.pon, n: d => d.filas.length },
+    mineral: { panel: 'panel-quimica', titulo: 'Química mineral', datos: datosMineral, ejemplo: () => !!state.example, pon: ponMineral, n: d => d.rows.length + d.min.filter(m => !d.rows.some(r => r.sent === m.id)).length }
   };
   let tipo = 'roca'; const nombre = {};
   const di = (t, mal) => { $('al-msg').textContent = t; $('al-msg').className = mal ? 'note bad' : 'hint'; };
@@ -13,19 +13,22 @@ const PANTALLA_ALMACEN = (() => {
   function alFallar(t, mal) { fallos[t] = mal; $('al-aviso').hidden = !Object.values(fallos).some(Boolean); $('al-aviso').textContent = SIN_SITIO; }
 
   function pintarBotones() {
-    for (const t in TIPOS) { const n = ALMACEN.lista(t).length; document.querySelectorAll(`[data-mis="${t}"]`).forEach(b => { b.hidden = !n; b.textContent = `Mis análisis (${n})`; }); }
+    for (const t in TIPOS) { const n = ALMACEN.lista(t).length; document.querySelectorAll(`[data-mis="${t}"]`).forEach(b => { b.textContent = n ? `Mis análisis (${n})` : 'Mis análisis'; }); }
   }
   const dia = f => new Date(f).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
   function pintar() {
     const T = TIPOS[tipo], n = T.n(T.datos()), l = ALMACEN.lista(tipo);
     $('al-h').textContent = `Mis análisis · ${T.titulo}`;
+    /* Los ejemplos no se guardan: se dice, en vez de ocultar el botón */
+    const ej = T.ejemplo(), nada = [ej && 'Lo que ves ahora es un ejemplo, y los ejemplos no se guardan.', !n ? 'Para guardar un análisis, primero añade o carga tus datos.' : ej && 'Sí puedes guardar tus propios datos.'].filter(Boolean).join(' ');
+    $('al-nada').hidden = !nada; $('al-nada').textContent = nada;
     $('al-guardar').hidden = !n; $('al-n').textContent = `Ahora tienes ${plural(n)}.`;
-    $('al-lista').innerHTML = l.length ? l.map(g => `<li data-id="${esc(g.id)}"><div><b>${esc(g.nombre)}</b><small>${plural(g.n)} · ${dia(g.fecha)}</small></div><div class="actions"><button type="button" class="btn" data-al="abrir">Abrir</button><button type="button" class="btn" data-al="nombre">Cambiar nombre</button><button type="button" class="btn" data-al="borrar">Borrar</button></div></li>`).join('') : '<li class="hint">Todavía no has guardado ninguno.</li>';
+    $('al-lista').innerHTML = l.length ? l.map(g => `<li data-id="${esc(g.id)}"><div><b>${esc(g.nombre)}</b><small>${plural(g.n)} · ${dia(g.fecha)}</small></div><div class="actions"><button type="button" class="btn" data-al="abrir">Abrir</button><button type="button" class="btn" data-al="nombre">Cambiar nombre</button><button type="button" class="btn" data-al="borrar">Borrar</button></div></li>`).join('') : '<li class="hint">Aún no has guardado ninguno.</li>';
     pintarBotones();
   }
   function abrir(t, guardar) {
     tipo = t; di(''); pintar(); $('al-nombre').value = nombre[t] || ''; dlg.showModal();
-    if (guardar) $('al-nombre').focus();
+    if (guardar && !$('al-guardar').hidden) $('al-nombre').focus();
   }
   document.addEventListener('click', e => {
     const m = e.target.closest('[data-mis]'), g = e.target.closest('[data-guardar]');
