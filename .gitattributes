@@ -5,3 +5,4 @@
 *.bin binary
 *.wasm binary
 docs/foto/ort.wasm.min.js -text
+docs/foto/ort-wasm-simd-threaded.mjs -text

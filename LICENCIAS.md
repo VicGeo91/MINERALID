@@ -3,7 +3,8 @@
 | Componente | Archivos | Origen | Licencia |
 |---|---|---|---|
 | Red base SigLIP (`vit_base_patch16_siglip_224.v2_webli`) | `docs/foto/red-*.bin` | Google, vía timm. **Modificada:** comprimida a 4 bits y con una capa final nueva para 141 minerales | Apache 2.0 (`docs/foto/licencias/Apache-2.0.txt`) |
-| ONNX Runtime Web 1.17.3 | `docs/foto/ort.wasm.min.js`, `docs/foto/ort-wasm-simd.wasm` | Microsoft | MIT (`docs/foto/licencias/MIT-onnxruntime.txt`) |
+| Red base DINOv2 (`dinov2-base`), segunda red de las rocas | `docs/foto/roca-*.bin` | Meta AI (M. Oquab y otros, 2023), https://github.com/facebookresearch/dinov2. **Modificada:** convertida a ONNX y comprimida a 4 bits; la capa final propia está en `docs/foto/rocas-2.json` | Apache 2.0 (`docs/foto/licencias/Apache-2.0.txt`) |
+| ONNX Runtime Web 1.22.0 | `docs/foto/ort.wasm.min.js`, `docs/foto/ort-wasm-simd-threaded.mjs`, `docs/foto/ort-wasm-simd-threaded.wasm` | Microsoft | MIT (`docs/foto/licencias/MIT-onnxruntime.txt`) |
 | Foto de ejemplo (malaquita) | `docs/foto/ejemplo.jpg` | Rob Lavinsky, iRocks.com. Convertida de nuevo a JPG | CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/ |
 | SheetJS 0.20.3 | `docs/vendor/xlsx.full.min.js` | SheetJS | Apache 2.0 |
 | Coordenadas de los diagramas TAS, Herron y Pettijohn | `docs/js/roca.js` | pyrolite (M. Williams y otros, © 2018 CSIRO). **Modificadas:** nombres en español y campos de basalto, gabro y traquita unidos | MIT (`docs/licencias/MIT-pyrolite.txt`) |
@@ -75,7 +76,7 @@ No están en este repositorio. La red aprendió de:
 
 - **MineralImage5k** (Nesteruk y otros, 2023), fotos del Museo Mineralógico Fersman. Licencia MIT.
 - **Fotos de Rob Lavinsky**, iRocks.com. CC BY-SA 3.0.
-- **Wikimedia Commons y Flickr**, para las rocas: 5.594 fotos, 2.174 de ellas de James St. John. 214 vienen de Flickr, a través del archivo público YFCC100M (Yahoo). Solo CC0, dominio público, CC BY y CC BY-SA. Autor, licencia y enlace de cada una en la página `docs/creditos.html` y en `docs/licencias/fotos-rocas.txt`.
+- **Wikimedia Commons y Flickr**, para las rocas: 5.839 fotos, 2.174 de ellas de James St. John. 249 vienen de Flickr, a través del archivo público YFCC100M (Yahoo). Solo CC0, dominio público, CC BY y CC BY-SA. Autor, licencia y enlace de cada una en la página `docs/creditos.html` y en `docs/licencias/fotos-rocas.txt`.
 
 Conviene mantener estas atribuciones, también en la app («De dónde salen las fotos con las que aprendió»).
 

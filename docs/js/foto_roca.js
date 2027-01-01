@@ -1,4 +1,4 @@
-/* Modo «Roca» de la pestaña Foto. Usa la misma red que los minerales y le añade una capa propia: foto/rocas.json */
+/* Modo «Roca» de la pestaña Foto. Suma dos redes: la de los minerales, con una capa propia (foto/rocas.json), y DINOv2 (foto/rocas-2.json) */
 const FOTO_ROCA = (() => {
   /* roca: [en qué fijarse, con qué comprobarla, nombre en inglés] */
   const VISU = {
@@ -22,25 +22,27 @@ const FOTO_ROCA = (() => {
     'Travertino': ['Crema o parda, con huecos y bandas; a veces con moldes de tallos y hojas.', 'Burbujea con fuerza con ácido clorhídrico diluido. Se forma en manantiales y cascadas.', 'travertine'],
     'Yeso': ['Blanca, gris o rojiza; masiva, en capas o con vetas de fibras brillantes.', 'Se raya con la uña y no burbujea con ácido.', 'gypsum']
   };
-  let capa = null;
+  let capa = null, capa2 = null;
   async function carga() {
-    if (capa) return capa;
-    const r = await fetch('foto/rocas.json'); if (!r.ok) throw new Error('rocas ' + r.status);
-    return (capa = await r.json());
+    if (capa2) return;
+    const [a, b] = await Promise.all(['rocas', 'rocas-2'].map(async f => { const r = await fetch(`foto/${f}.json`); if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); }));
+    capa = a; capa2 = b;
   }
-  /* Reparto entre las rocas a partir de los 768 números de la red (media de las fotos, sus espejos y un recorte cerrado de cada una) */
-  function reparto(c, x) {
-    const l = c.W.map((w, i) => w.reduce((s, v, j) => s + v * x[j], c.b[i])), m = Math.max(...l), e = l.map(v => Math.exp(v - m)), s = e.reduce((a, b) => a + b, 0);
+  /* Reparto entre las rocas a partir de los 768 números de la red (media de las fotos, sus espejos y un recorte cerrado de cada una).
+     Con la segunda red se suman los dos resultados; sin ella, «solo» ajusta la confianza de la primera */
+  const capaLineal = (c, x) => c.W.map((w, i) => w.reduce((s, v, j) => s + v * x[j], c.b[i]));
+  function reparto(c, x, c2, x2) {
+    const l1 = capaLineal(c, x), l2 = x2 && capaLineal(c2, x2), l = l1.map((v, i) => l2 ? v + l2[i] : v * c.solo), m = Math.max(...l), e = l.map(v => Math.exp(v - m)), s = e.reduce((a, b) => a + b, 0);
     return c.rocas.map((roca, i) => ({ roca, p: e[i] / s })).sort((a, b) => b.p - a.p);
   }
   const veredicto = l => l[0].p >= 0.7 ? `Lo más probable es ${l[0].roca.toLowerCase()}.` : l[0].p >= 0.4 ? `Se parece sobre todo a ${l[0].roca.toLowerCase()}, pero no es seguro.` : 'La foto no basta: ninguna roca destaca con claridad.';
   async function mostrar() {
-    let c; const n = ph.run;
-    try { c = await carga(); } catch (e) { phMsg('No se pudieron cargar los datos de las rocas. Prueba otra vez con internet.', 'bad'); return; }
+    const n = ph.run;
+    try { await carga(); } catch (e) { phMsg('No se pudieron cargar los datos de las rocas. Prueba otra vez con internet.', 'bad'); return; }
     if (n !== ph.run || !ph.ras || ph.modo !== 'roca') return;
-    const l = reparto(c, ph.ras), top = l.slice(0, 5).filter((x, i) => i < 3 || x.p >= 0.05);
+    const l = reparto(capa, ph.ras, capa2, ph.ras2), top = l.slice(0, 5).filter((x, i) => i < 3 || x.p >= 0.05);
     $('ph-res').hidden = false; $('ph-verd').textContent = veredicto(l);
-    $('ph-sub').textContent = `Solo con la foto. El porcentaje es el reparto entre las ${l.length} rocas que conoce, no una garantía: si la tuya no está en la lista, elegirá la más parecida.`;
+    $('ph-sub').textContent = `Solo con la foto. El porcentaje es el reparto entre las ${l.length} rocas que conoce, no una garantía: si la tuya no está en la lista, elegirá la más parecida.${ph.ras2 ? '' : ' Esta vez no se pudo usar la segunda red, y el acierto es algo menor.'}`;
     $('ph-cand').innerHTML = top.map((x, i) => {
       const v = VISU[x.roca], plega = i > 0 && enMovil();
       return `<li>${plega ? '<details><summary>' : ''}<div class="ph-h"><b>${esc(x.roca)}</b><span class="ph-p">${pct(x.p)}</span></div>
@@ -53,7 +55,8 @@ const FOTO_ROCA = (() => {
     document.querySelectorAll('[name=ph-modo]').forEach(r => { r.checked = r.value === m; });
     document.querySelector('#ph-res .ph-pruebas').hidden = roca; $('ph-sitio').hidden = roca;
     $('ph-sobre-roca').hidden = !roca; $('ph-sobre-mineral').hidden = roca;
-    phShow();                                        /* la misma foto vale para los dos modos: no se vuelve a analizar */
+    /* la misma foto vale para los dos modos; para rocas solo se repite si falta la segunda red */
+    if (roca && ph.last && !ph.ras2 && !ph.busy) { $('ph-res').hidden = true; phSend(); } else phShow();
   }
   document.querySelectorAll('[name=ph-modo]').forEach(r => r.addEventListener('change', () => modo(r.value)));
   modo('roca');

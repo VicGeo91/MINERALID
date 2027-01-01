@@ -1,14 +1,16 @@
 /* MineralID · guarda la app en el dispositivo para usarla sin conexión.
    VERSION y ARCHIVOS los escribe «npm run preparar»: no los edites a mano. */
 /* <generado> */
-const VERSION = '123310d25332';
+const VERSION = '59d8bf34951e';
 const ARCHIVOS = [
   "creditos.html",
   "estilos.css",
   "foto/ejemplo-roca.jpg",
   "foto/ejemplo.jpg",
   "foto/motor_foto.js",
+  "foto/ort-wasm-simd-threaded.mjs",
   "foto/ort.wasm.min.js",
+  "foto/rocas-2.json",
   "foto/rocas.json",
   "fuentes/plex-mono-400.woff2",
   "fuentes/plex-mono-500.woff2",
@@ -45,12 +47,15 @@ const ARCHIVOS = [
   "manifest.webmanifest",
   "vendor/xlsx.full.min.js"
 ];
-const VERSION_FOTO = '395021ab60be';
+const VERSION_FOTO = '4d57555b0890';
 const ARCHIVOS_FOTO = [
-  "foto/ort-wasm-simd.wasm",
+  "foto/ort-wasm-simd-threaded.wasm",
   "foto/red-1.bin",
   "foto/red-2.bin",
-  "foto/red-3.bin"
+  "foto/red-3.bin",
+  "foto/roca-1.bin",
+  "foto/roca-2.bin",
+  "foto/roca-3.bin"
 ];
 /* </generado> */
 const CACHE = 'mineralid-' + VERSION;

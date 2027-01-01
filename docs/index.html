@@ -339,7 +339,7 @@
           <p class="sum">Arrastra y usa el zoom para que la muestra llene el cuadro: solo se analiza lo que se ve dentro.</p>
           <div id="ph-list" class="ph-list"></div>
           <div class="actions"><button class="btn primary" id="ph-go" type="button">Identificar</button></div>
-          <p class="hint">La primera vez descarga unos 72 MB: mejor con wifi. Después funciona sin conexión.</p>
+          <p class="hint">La primera vez descarga unos 75 MB, y 51 MB más para las rocas: mejor con wifi. Después funciona sin conexión.</p>
         </div>
         <div id="ph-res" class="wrap" hidden>
           <div><h2 id="ph-verd"></h2><p class="sum" id="ph-sub"></p></div>
@@ -359,11 +359,11 @@
           <ol id="ph-cand" class="ph-cand"></ol>
         </div>
         <details class="more" id="ph-sobre-roca"><summary>Qué rocas reconoce y con cuánto acierto</summary>
-          <p>Medido con 5.594 fotos de afloramientos que la red no había visto: la roca correcta sale <b>la primera en el 47 %</b> y <b>entre las tres primeras en el 71 %</b>. Es menos que con los minerales: úsalo como orientación y confirma con las pruebas de campo.</p>
-          <p>Cuando da un 70 % o más, acierta el 89 %, pero eso pasa en una de cada seis fotos. Por debajo del 40 % solo acierta el 28 %, y entonces la app dice que la foto no basta.</p>
-          <p><b>Se le dan mejor:</b> conglomerado (65 %), granito (63 %), basalto (60 %), sílex (58 %), arenisca (57 %), travertino (55 %) y gneis (54 %).</p>
-          <p><b>Le cuestan:</b> serpentinita (50 %), lutita (47 %), mármol (43 %), yeso (41 %), gabro (39 %), caliza (39 %), esquisto (34 %), pizarra (30 %) y filita (30 %).</p>
-          <p><b>No te fíes en:</b> dolomía (9 %, a menudo la llama caliza: usa el ácido), riolita (18 %) y cuarcita (20 %: usa la dureza).</p>
+          <p>Medido con 5.839 fotos de afloramientos que la red no había visto: la roca correcta sale <b>la primera en el 50 %</b> y <b>entre las tres primeras en el 74 %</b>. Es menos que con los minerales: úsalo como orientación y confirma con las pruebas de campo.</p>
+          <p>Cuando da un 70 % o más, acierta el 87 %, pero eso pasa en una de cada cinco fotos. Por debajo del 40 % solo acierta el 27 %, y entonces la app dice que la foto no basta.</p>
+          <p><b>Se le dan mejor:</b> conglomerado (69 %), basalto (66 %), granito (63 %), travertino (62 %), sílex (58 %), gneis (58 %) y arenisca (56 %).</p>
+          <p><b>Le cuestan:</b> lutita (51 %), serpentinita (47 %), mármol (45 %), esquisto (44 %), pizarra (44 %), gabro (43 %), yeso (41 %) y caliza (40 %).</p>
+          <p><b>No te fíes en:</b> dolomía (10 %, a menudo la llama caliza: usa el ácido), riolita (16 %), filita (26 %) y cuarcita (27 %: usa la dureza).</p>
           <p>No conoce otras rocas, como diorita, andesita, toba volcánica, brecha o anfibolita: si le enseñas una, elegirá la más parecida.</p>
         </details>
         <details class="more" id="ph-sobre-mineral" hidden><summary>Qué minerales reconoce y con cuánto acierto</summary>
@@ -388,8 +388,8 @@
         </details>
         <details class="more"><summary>De dónde salen las fotos con las que aprendió</summary>
           <p>MineralImage5k (Nesteruk y otros, 2023), fotos del Museo Mineralógico Fersman, licencia MIT. Fotos de Rob Lavinsky, <a href="https://www.irocks.com" target="_blank" rel="noopener">iRocks.com</a>, licencia CC BY-SA 3.0. La página no contiene las fotos, solo lo que la red aprendió de ellas. Foto de ejemplo: malaquita, Rob Lavinsky, iRocks.com, CC BY-SA 3.0, reducida.</p>
-          <p><b>Rocas:</b> 5.594 fotos de Wikimedia Commons y Flickr, buena parte de James St. John, con licencia CC0, dominio público, CC BY o CC BY-SA. <a href="creditos.html">Autor, licencia y enlace de cada una</a>. Foto de ejemplo: <a href="https://commons.wikimedia.org/wiki/File:Quartz-pebble_conglomerate_(Upper_Paleozoic;_Salt_Creek_gravel_bar_clast,_Haynes,_Ohio,_USA)_2.jpg" target="_blank" rel="noopener">conglomerado, James St. John</a>, CC BY 2.0, reducida.</p>
-          <p> Red base: SigLIP (Google), licencia Apache 2.0.</p>
+          <p><b>Rocas:</b> 5.839 fotos de Wikimedia Commons y Flickr, buena parte de James St. John, con licencia CC0, dominio público, CC BY o CC BY-SA. <a href="creditos.html">Autor, licencia y enlace de cada una</a>. Foto de ejemplo: <a href="https://commons.wikimedia.org/wiki/File:Quartz-pebble_conglomerate_(Upper_Paleozoic;_Salt_Creek_gravel_bar_clast,_Haynes,_Ohio,_USA)_2.jpg" target="_blank" rel="noopener">conglomerado, James St. John</a>, CC BY 2.0, reducida.</p>
+          <p> Redes base: SigLIP (Google) y, para las rocas, también DINOv2 (Meta). Licencia Apache 2.0.</p>
         </details>
         <p class="cr-enlace"><a href="creditos.html">Créditos de las fotos: autor, licencia y enlace</a></p>
       </div>
