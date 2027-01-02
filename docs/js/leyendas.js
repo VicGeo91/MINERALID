@@ -36,7 +36,7 @@ const LEYENDAS = (() => {
       for (const [edad, duda, filas] of edades) {
         const r = filas.filter(([us, t]) => va(us.map(u => llano(u[0])), ...us.map(u => u[0]), t, edad, g)); if (!r.length) continue;
         if (edad) f.push(el('h4', '', edad, ...(duda ? [el('small', '', ' Edad sin comprobar: la lámina no la deja clara.')] : [])));
-        f.push(el('ul', 'ly-filas', ...r.map(([us, t]) => { hay += us.length; const s = us.some(u => !/^\d/.test(u[0])); return el('li', us.length > 1 ? 'ly-muchas' : s ? 'ly-letras' : '', el('span', 'ly-unis', ...us.map(u => casilla(u, s))), el('span', '', ...(s ? [el('b', 'ly-simbolo', rotular(us.map(u => u[0]).join(' ')))] : []), t)); })));
+        f.push(el('ul', 'ly-filas', ...r.map(([us, t]) => { hay += us.length; const s = us.some(u => !/^\d/.test(u[0])); return el('li', us.length > 1 ? 'ly-muchas' : s ? 'ly-letras' : '', el('span', 'ly-unis', ...us.map(u => casilla(u, s))), el('span', '', ...(s && us.some(u => u[0]) ? [el('b', 'ly-simbolo', rotular(us.map(u => u[0]).join(' ')))] : []), rotular(t))); })));
       }
       if (f.length) l.push(el('h3', '', g), ...f);
     }

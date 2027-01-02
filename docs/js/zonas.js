@@ -74,7 +74,7 @@ const ZONAS = (() => {
   }
   async function borrar(id, datos) {
     const l = lista(), z = l.find(q => q.id === id); if (!z) return; const resto = l.filter(q => q !== z), c = await cache();
-    const usadas = leyendas(resto.flatMap(q => q.paquetes), datos), l2 = Object.keys(leyendas(z.paquetes, datos)).filter(k => !(k in usadas));
+    const usadas = leyendas(resto.flatMap(q => q.paquetes), datos), l2 = [...await presentes()].filter(k => k.includes('/') && !(k in usadas));   /* las leyendas que ya no usa ninguna zona */
     escribir(resto); for (const k of sobran(z, resto).concat(l2)) { await c.delete(url(k)); abiertos.delete(k); }
   }
   async function renovar(z, datos, corte, avance) { const c = await guardar(z.nombre, z.paquetes.filter(k => k in datos.paquetes), datos, corte, avance); escribir(lista().filter(q => q.id !== z.id)); return c; }

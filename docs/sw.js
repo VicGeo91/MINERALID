@@ -1,7 +1,7 @@
 /* MineralID · guarda la app en el dispositivo para usarla sin conexión.
    VERSION y ARCHIVOS los escribe «npm run preparar»: no los edites a mano. */
 /* <generado> */
-const VERSION = '876d97254e0e';
+const VERSION = '4d73c7f2b781';
 const ARCHIVOS = [
   "creditos.html",
   "datos/indicios.json",
