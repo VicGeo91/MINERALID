@@ -7,11 +7,19 @@
 | ONNX Runtime Web 1.22.0 | `docs/foto/ort.wasm.min.js`, `docs/foto/ort-wasm-simd-threaded.mjs`, `docs/foto/ort-wasm-simd-threaded.wasm` | Microsoft | MIT (`docs/foto/licencias/MIT-onnxruntime.txt`) |
 | Foto de ejemplo (malaquita) | `docs/foto/ejemplo.jpg` | Rob Lavinsky, iRocks.com. Convertida de nuevo a JPG | CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/ |
 | SheetJS 0.20.3 | `docs/vendor/xlsx.full.min.js` | SheetJS | Apache 2.0 |
+| Leaflet 1.9.4 | `docs/vendor/leaflet.js`, `docs/vendor/leaflet.css` | V. Agafonkin y CloudMade, https://leafletjs.com | BSD 2-Clause (`docs/licencias/BSD-leaflet.txt`) |
+| Rejilla ED50-ETRS89 (`es_ign_SPED2ETV2.tif`), solo para generar el mapa | `herramientas/mapa/` | Instituto Geográfico Nacional, vía PROJ | CC BY 4.0 |
 | Coordenadas de los diagramas TAS, Herron y Pettijohn | `docs/js/roca.js` | pyrolite (M. Williams y otros, © 2018 CSIRO). **Modificadas:** nombres en español y campos de basalto, gabro y traquita unidos | MIT (`docs/licencias/MIT-pyrolite.txt`) |
 | Coordenadas del diagrama AIOCG (Montreuil y otros, 2013) | `docs/js/alteracion.js` | pyrolite (M. Williams y otros, © 2018 CSIRO). **Modificadas:** nombres en español y menos minerales | MIT (`docs/licencias/MIT-pyrolite.txt`) |
 | Valores de la corteza continental superior (Rudnick y Gao, 2003) | `docs/js/trazas.js` | pyrolite (M. Williams y otros, © 2018 CSIRO) | MIT (`docs/licencias/MIT-pyrolite.txt`) |
 | Orden de cálculo de la norma CIPW; análisis de prueba con su norma (programa SINCLAS) | `docs/js/norma.js`, `docs/js/roca.js` (cuatro ejemplos), `pruebas/norma_sinclas.json`, `pruebas/frescas_volcanicas.json` | pyrolite (M. Williams y otros, © 2018 CSIRO). **Modificado:** reescrito en JavaScript, sin trazas ni volátiles | MIT (`docs/licencias/MIT-pyrolite.txt`) |
 | IBM Plex | `docs/fuentes/` | IBM | SIL OFL 1.1 |
+
+## Mapa base
+
+`docs/mapa/` (fuera de Git; se publica en https://github.com/VicGeo91/MINERALID-mapa) se genera con `herramientas/mapa/teselas.py`: hojas MAGNA 50 (2.ª serie) del **CN Instituto Geológico y Minero de España (IGME)**, recortadas, unidas y pasadas a la proyección web, y límites del IGN, obra derivada de BDLJE CC-BY 4.0 ign.es. Los autores de cada hoja (`herramientas/mapa/autores.json`) salen de su ficha en el portal de cartografía del IGME; en unas pocas la ficha no los indica.
+
+Las condiciones del IGME permiten reproducir, transformar y distribuir sus datos, también con fines comerciales, si se cita el origen y a los autores, no se altera su sentido y no se sugiere que el IGME apoya la app: https://info.igme.es/media/Pdfs/LicUsoIGME_GENERICA_2022.pdf
 
 ## Datos consultados en línea
 

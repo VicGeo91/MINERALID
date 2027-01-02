@@ -11,6 +11,7 @@
 <meta name="theme-color" content="#12161B" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="iconos/icono-192.png">
+<link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="estilos.css">
 <script defer src="vendor/xlsx.full.min.js"></script>
 <script defer src="js/motor.js"></script>
@@ -35,7 +36,13 @@
 <script defer src="js/igme.js"></script>
 <script defer src="js/respaldo.js"></script>
 <script defer src="js/minerales.js"></script>
+<script defer src="vendor/leaflet.js"></script>
+<script defer src="js/zonas.js"></script>
+<script defer src="js/mapa.js"></script>
+<script defer src="js/pantalla_zonas.js"></script>
+<script defer src="js/libreta.js"></script>
 <script defer src="js/ubicacion.js"></script>
+<script defer src="js/pantalla_libreta.js"></script>
 <script type="module" src="js/instalacion.js"></script>
 </head>
 <body>
@@ -62,6 +69,68 @@
     <button class="tab" role="tab" id="tab-ubicacion" data-tab="ubicacion" aria-selected="false" aria-controls="panel-ubicacion" tabindex="-1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>Ubicación</button>
   </div>
 
+  <dialog id="lb-dlg" class="lb" aria-labelledby="lb-h">
+    <div class="rc-guia-cab"><h2 id="lb-h">Punto nuevo</h2><button class="btn" id="lb-x" type="button">Cerrar</button></div>
+    <form id="lb-form" class="ex-cuerpo" novalidate>
+      <div class="lb-dos">
+        <div class="fld"><label for="lb-tipo">Qué es</label><select id="lb-tipo"></select></div>
+        <div class="fld"><label for="lb-codigo">Código</label><input type="text" id="lb-codigo" maxlength="40" autocomplete="off"></div>
+      </div>
+      <div class="lb-linea"><p class="hint" id="lb-sitio"></p><button class="btn" id="lb-gps" type="button">Poner mi posición</button></div>
+      <p class="note" id="lb-impreciso" hidden>La posición es poco precisa. A cielo abierto, espera un momento y pulsa «Poner mi posición».</p>
+      <div class="fld"><label for="lb-lito">Litología que ves</label><input type="text" id="lb-lito" maxlength="300" autocomplete="off"></div>
+      <div class="lb-igme"><p class="hint"><b>Según el IGME:</b> <span id="lb-unidad"></span></p><div class="actions"><button class="btn" id="lb-igme" type="button">Preguntar al IGME</button><button class="btn" id="lb-usar" type="button" hidden>Usarla como litología</button></div></div>
+      <fieldset><legend>Indicios de minerales</legend>
+        <ul id="lb-indicios"></ul>
+        <div class="lb-dos">
+          <div class="fld"><label for="lb-mineral">Mineral</label><input type="text" id="lb-mineral" maxlength="60" list="lb-mins" autocomplete="off" placeholder="Malaquita"><datalist id="lb-mins"></datalist></div>
+          <div class="fld"><label for="lb-forma">Cómo aparece</label><select id="lb-forma"></select></div>
+        </div>
+        <label class="lb-duda"><input type="checkbox" id="lb-dudoso"> No estoy seguro</label>
+        <button class="btn" id="lb-mas-min" type="button">Añadir mineral</button>
+      </fieldset>
+      <fieldset><legend>Medidas</legend>
+        <ul id="lb-medidas"></ul>
+        <div class="lb-dos">
+          <div class="fld"><label for="lb-clase">De qué</label><select id="lb-clase"></select></div>
+          <div class="fld"><label for="lb-medida">Medida</label><input type="text" id="lb-medida" autocomplete="off" autocapitalize="characters" placeholder="135/30 o N45E 30SE"></div>
+        </div>
+        <p id="lb-lee" class="hint" role="status" aria-live="polite"></p>
+        <button class="btn" id="lb-mas" type="button">Añadir medida</button>
+        <p class="hint">135/30 significa que buza 30° hacia 135°. Con norte geográfico: si tu brújula no lleva corregida la declinación, corrígela antes.</p>
+      </fieldset>
+      <fieldset><legend>Fotos</legend>
+        <ul id="lb-fotos"></ul>
+        <div class="actions"><label class="btn" for="lb-camara">Hacer foto</label><input class="sr" type="file" id="lb-camara" accept="image/*" capture="environment"><label class="btn" for="lb-galeria">Elegir fotos</label><input class="sr" type="file" id="lb-galeria" accept="image/*" multiple></div>
+      </fieldset>
+      <div class="fld"><label for="lb-notas">Notas</label><textarea id="lb-notas" rows="4" maxlength="5000"></textarea></div>
+      <p id="lb-msg" class="hint" role="status" aria-live="polite"></p>
+      <div class="actions lb-fin"><button class="btn primary" id="lb-guardar" type="submit">Guardar punto</button><button class="btn" id="lb-borrar" type="button">Borrar</button></div>
+    </form>
+  </dialog>
+  <dialog id="lb-lista-dlg" class="lb" aria-labelledby="lb-l-h">
+    <div class="rc-guia-cab"><h2 id="lb-l-h">Mi libreta</h2><button class="btn" id="lb-l-x" type="button">Cerrar</button></div>
+    <div class="ex-cuerpo">
+      <ul id="lb-lista"></ul>
+      <div class="actions"><button class="btn primary" id="lb-exportar" type="button">Exportar todo</button><label class="btn" for="lb-recuperar">Recuperar una copia</label><input class="sr" type="file" id="lb-recuperar" accept=".zip,application/zip"></div>
+      <p id="lb-l-msg" class="hint" role="status" aria-live="polite"></p>
+      <p class="hint">Sale un ZIP con los puntos, los indicios y las medidas para ArcGIS, una tabla para Excel y las fotos. Ese mismo archivo es tu copia de seguridad.</p>
+      <p class="hint">La libreta se guarda solo en este dispositivo. Se pierde si borras los datos del navegador o desinstalas la app: exporta al volver del campo.</p>
+    </div>
+  </dialog>
+  <dialog id="zn-dlg" class="lb" aria-labelledby="zn-h">
+    <div class="rc-guia-cab"><h2 id="zn-h">Usar sin conexión</h2><button class="btn" id="zn-x" type="button">Cerrar</button></div>
+    <div class="ex-cuerpo">
+      <p id="zn-que"></p>
+      <form id="zn-form"><label for="zn-nombre"><strong>Nombre de la zona</strong></label><div class="al-linea"><input type="text" id="zn-nombre" maxlength="60" autocomplete="off"><button class="btn primary" type="submit">Guardar</button></div></form>
+      <progress id="zn-barra" max="1" value="0" aria-label="Avance de la descarga" hidden></progress>
+      <p id="zn-msg" class="hint" role="status" aria-live="polite"></p>
+      <button class="btn" id="zn-parar" type="button" hidden>Parar la descarga</button>
+      <h3>Zonas guardadas</h3>
+      <ul id="zn-lista"></ul>
+      <p class="hint">Sin cobertura verás el mapa, los límites, tu posición y tu libreta. La ficha de la roca necesita conexión, salvo en los puntos que ya hayas consultado.</p>
+    </div>
+  </dialog>
   <p id="al-aviso" class="banner no" role="alert" hidden></p>
   <dialog id="al-dlg" aria-labelledby="al-h">
     <div class="rc-guia-cab"><h2 id="al-h">Mis análisis</h2><button class="btn" id="al-x" type="button">Cerrar</button></div>
@@ -399,7 +468,7 @@
       <div class="wrap ub">
         <div class="ub-pedir">
           <button class="btn primary" id="ub-gps" type="button">Usar mi ubicación</button>
-          <p class="hint">Al pulsar, las coordenadas se envían al IGME para consultar su mapa. Si no responde, se envían redondeadas a unos 100 m a Macrostrat, que tiene un mapa menos detallado. A nadie más.</p>
+          <p class="hint">Al consultar un punto, sus coordenadas se envían al IGME para consultar su mapa. Si no responde, se envían redondeadas a unos 100 m a Macrostrat, que tiene un mapa menos detallado. A nadie más.</p>
           <details class="tool">
             <summary>Escribir coordenadas</summary>
             <div class="tool-body">
@@ -411,6 +480,19 @@
               <div class="actions"><button class="btn" id="ub-go" type="button">Consultar</button></div>
             </div>
           </details>
+        </div>
+        <div class="lb-barra"><button class="btn" id="lb-aqui" type="button">Anotar donde estoy</button><button class="btn" id="lb-abrir" type="button">Mi libreta</button></div>
+        <p id="lb-estado" class="hint" role="status" aria-live="polite" hidden></p>
+        <div id="ub-mapa-caja" class="ub-mapa-caja" hidden>
+          <div class="ub-mapa-cab"><b id="ub-mapa-hoja"></b><label class="ub-mapa-lim"><input type="checkbox" id="ub-limites" checked> Límites</label></div>
+          <div id="ub-mapa" class="ub-mapa" role="region" aria-label="Mapa geológico"></div>
+          <p id="ub-mapa-yo" class="hint" role="status" aria-live="polite" hidden></p>
+          <p id="ub-sinred" class="note" hidden>Sin conexión: solo se ven las zonas que hayas guardado.</p>
+          <div><button class="btn" id="zn-abrir" type="button">Usar sin conexión</button></div>
+          <p id="ub-mapa-fuera" class="note" hidden>El mapa no tiene ninguna hoja en el punto consultado.</p>
+          <p class="hint">Toca el mapa para saber qué roca hay en un punto o para anotarlo en tu libreta. Cada hoja tiene sus propios colores y números: cambian al pasar de una a otra.</p>
+          <p class="foot" id="ub-mapa-autores"></p>
+          <p class="foot">Origen de los datos: ©CN Instituto Geológico y Minero de España (IGME), MAGNA 50, 2.ª serie. Modificado: hojas recortadas, unidas y reproyectadas. Límites de provincias y municipios: obra derivada de BDLJE CC-BY 4.0 ign.es.</p>
         </div>
         <p id="ub-msg" class="banner" role="status" aria-live="polite" hidden></p>
         <div id="ub-res" class="ub-res" hidden>

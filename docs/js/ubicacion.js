@@ -30,7 +30,7 @@ const UBICACION = (() => {
   function msg(t, mal) { const m = $('ub-msg'); m.textContent = t; m.hidden = !t; m.className = 'banner' + (mal ? ' no' : ''); }
   const espera = '<p class="sum">Consultando…</p>', fallo = '<p class="r-flag">No se pudo consultar. Prueba otra vez dentro de un momento.</p>';
   function pintar() {
-    const p = actual; $('ub-res').hidden = !p; if (!p) return;
+    const p = actual; $('ub-res').hidden = !p; MAPA.marcar(p); if (!p) return;
     const g = p.geode, r = !g && p.respaldo, m = p.magna, d = p.indicios, est = k => (!p.falla ? '<p class="sum">Este dato no se pudo consultar al guardar el punto.</p>' : p.falla[k] ? fallo : espera);   /* los guardados no llevan «falla» */
     $('ub-punto').textContent = `Punto ${coord(p)}${p.error ? ` · precisión ±${Math.round(p.error)} m` : ''}${p.fecha ? ` · consultado el ${p.fecha}` : ''}`;
     $('ub-titulo').textContent = r ? 'Litología general (mapa 1:1.000.000)' : 'Unidad geológica (GEODE)';
@@ -120,5 +120,5 @@ const UBICACION = (() => {
   });
   $('ub-borrar').addEventListener('click', () => { if (window.confirm('¿Borrar los puntos guardados en este dispositivo?')) { escribir([]); pintarGuardados(); } });
   pintarGuardados();
-  return { aqui, leer, coord, dist, aviso: () => $('ub-msg').textContent };
+  return { aqui, consultar, leer, coord, dist, aviso: () => $('ub-msg').textContent };
 })();
