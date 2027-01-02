@@ -4,7 +4,7 @@
 const ZONAS = (() => {
   /* Publicado, el mapa vive en su propio repositorio: no cabe junto a la app */
   const RAIZ = (typeof location !== 'undefined' && location.hostname.endsWith('.github.io') ? '../MINERALID-mapa/' : 'mapa/'), CACHE = 'mapa-mineralid', CLAVE = 'mineralid-zonas';
-  const urlLeyenda = k => `${RAIZ}l/${k}.webp`, url = k => (k.startsWith('l/') ? urlLeyenda(k.slice(2)) : `${RAIZ}p/${k}.bin`);   /* una pieza es un paquete del mapa (x_y) o una leyenda (l/clave) */
+  const urlLeyenda = k => `${RAIZ}l/${k}.webp`, urlDigital = k => `${RAIZ}l/${k}.json`, url = k => (k.startsWith('l/') ? urlLeyenda(k.slice(2)) : k.startsWith('d/') ? urlDigital(k.slice(2)) : `${RAIZ}p/${k}.bin`);   /* una pieza es un paquete del mapa (x_y) o una leyenda: su imagen (l/clave) o la digital (d/clave) */
   const MB = b => (b < 1e5 ? '0,1 MB' : b < 9.95e6 ? `${(b / 1e6).toFixed(1).replace('.', ',')} MB` : `${Math.round(b / 1e6)} MB`);
 
   /* ---------- Cuentas: sin tocar el dispositivo ---------- */
@@ -20,16 +20,16 @@ const ZONAS = (() => {
     for (let y = Y(c.n); y <= Y(c.s); y++) for (let x = X(c.o); x <= X(c.e); x++) if (`${x}_${y}` in paquetes) l.push(`${x}_${y}`);
     return l;
   }
-  /* Leyendas de las hojas que tocan los paquetes: { 'l/clave': bytes } */
+  /* Leyendas de las hojas que tocan los paquetes: { 'l/clave': bytes, 'd/clave': bytes } */
   function leyendas(paquetes, datos) {
     const n = 2 ** datos.zpaq, la = v => Math.atan(Math.sinh(Math.PI * (1 - 2 * v / n))) * 180 / Math.PI, r = {};
     const C = paquetes.map(k => { const [x, y] = k.split('_').map(Number); return [x / n * 360 - 180, la(y + 1), (x + 1) / n * 360 - 180, la(y)]; });
-    for (const h of datos.hojas) if (h.l && C.some(c => h.caja[0] < c[2] && h.caja[2] > c[0] && h.caja[1] < c[3] && h.caja[3] > c[1])) for (const [k, , b] of h.l) r['l/' + k] = b;
+    for (const h of datos.hojas) if (h.l && C.some(c => h.caja[0] < c[2] && h.caja[2] > c[0] && h.caja[1] < c[3] && h.caja[3] > c[1])) for (const [k, , b, , d] of h.l) { r['l/' + k] = b; if (d) r['d/' + k] = d; }
     return r;
   }
   /* Al borrar una zona, solo sobran los paquetes que no usa ninguna otra */
   const sobran = (zona, resto) => zona.paquetes.filter(k => !resto.some(z => z.paquetes.includes(k)));
-  const puro = { sueltas, enVista, sobran, MB, leyendas, urlLeyenda };
+  const puro = { sueltas, enVista, sobran, MB, leyendas, urlLeyenda, urlDigital };
   if (typeof document === 'undefined') return puro;
 
   /* ---------- Lista ---------- */
@@ -49,7 +49,7 @@ const ZONAS = (() => {
     const b = await guardado(u); return b ? JSON.parse(await b.text()) : null;
   }
   /* Qué piezas siguen en el dispositivo: el navegador puede borrarlos si falta espacio */
-  async function presentes() { try { return new Set((await (await cache()).keys()).map(r => /\/p\/(\d+_\d+)\.bin$|\/(l\/[^/]+)\.webp$/.exec(r.url)).filter(Boolean).map(m => m[1] || m[2])); } catch (e) { return new Set(); } }
+  async function presentes() { try { return new Set((await (await cache()).keys()).map(r => /\/p\/(\d+_\d+)\.bin$|\/l\/([^/]+)\.(webp|json)$/.exec(r.url)).filter(Boolean).map(m => m[1] || (m[3] === 'webp' ? 'l/' : 'd/') + m[2])); } catch (e) { return new Set(); } }
 
   /* ---------- Guardar y borrar ---------- */
   async function bajar(u, corte, avance) {

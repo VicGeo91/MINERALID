@@ -1,20 +1,64 @@
-/* MineralID · «Ver leyenda»: la leyenda original de cada hoja MAGNA, a pantalla completa.
-   Las imágenes están en mapa/l/ y las genera herramientas/mapa/leyendas.py. */
+/* MineralID · «Ver leyenda»: la leyenda de cada hoja MAGNA, a pantalla completa. Si está digitalizada se abre como lista
+   (mapa/l/<clave>.json, de herramientas/mapa/digital.py); si no, o si se pide, la imagen original (.webp, de leyendas.py). */
 'use strict';
 const LEYENDAS = (() => {
   const dlg = $('ly-dlg'), caja = $('ly-vista'), elige = $('ly-elige'), boton = $('ly-abrir');
-  let visor = null, dibujo = null, hoja = null, turno = 0, libre = '';
+  let visor = null, dibujo = null, hoja = null, turno = 0, libre = '', datos = null, autores = '';
   const di = t => { $('ly-msg').textContent = t; $('ly-msg').hidden = !t; };
+  const SVG = (n, a) => { const e = document.createElementNS('http://www.w3.org/2000/svg', n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const el = (n, c, ...h) => { const e = document.createElement(n); if (c) e.className = c; e.append(...h); return e; };
+  const llano = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[_^{}]/g, '').toLowerCase();
+
+  /* ---------- Leyenda digital ---------- */
+  /* «Q_{1W_{A}}» con sus subíndices */
+  function rotular(t) {
+    const pila = [document.createDocumentFragment()];
+    for (const q of t.match(/[_^]\{|\}|[^_^{}]+/g) || []) { if (q[1] === '{') { const e = document.createElement(q[0] === '_' ? 'sub' : 'sup'); pila[0].append(e); pila.unshift(e); } else if (q === '}') { if (pila.length > 1) pila.shift(); } else pila[0].append(q); }
+    return pila.at(-1);
+  }
+  function casilla([n, color, an, al, tinta, d], simbolo) {
+    const filon = an === 'dique', s = SVG('svg', { class: 'ly-casilla', viewBox: an && !filon ? `0 0 ${an} ${al}` : '0 0 48 32', preserveAspectRatio: 'xMidYMid slice', 'aria-hidden': 'true' });
+    s.append(SVG('rect', { width: '100%', height: '100%', fill: filon ? '#FFFFFF' : color }));
+    if (filon) s.append(SVG('path', { d: 'M26 0H44L22 32H4z', fill: color })); else if (d) s.append(SVG('path', { d, fill: tinta, 'fill-rule': 'evenodd' }));
+    return el('span', 'ly-uni', ...(simbolo ? [] : [el('b', '', n)]), s);
+  }
+  function signo([an, al, ...tintas], escala) {
+    const s = SVG('svg', { viewBox: `0 0 ${an} ${al}`, width: Math.max(1, an * escala).toFixed(1), height: Math.max(1, al * escala).toFixed(1), 'aria-hidden': 'true' });
+    for (let i = 0; i < tintas.length; i += 2) s.append(SVG('path', { d: tintas[i + 1], fill: tintas[i], 'fill-rule': 'evenodd' }));
+    return el('span', 'ly-signo', s);
+  }
+  /* Filas que cumplen la búsqueda: un número solo busca esa unidad; lo demás, en el texto, la edad y el grupo */
+  function pintar(j, busca) {
+    const q = llano(busca.trim()), num = /^\d+$/.test(q), palabras = q.split(/\s+/).filter(Boolean), va = (ns, ...t) => !q || (num ? ns.includes(q) : palabras.every(p => llano(t.join(' ')).includes(p)));
+    const l = [], escala = 104 / Math.max(1, ...j.s.flatMap(g => g[1].map(x => x[1][0]))); let hay = 0;
+    for (const [g, edades] of j.g) {
+      const f = [];
+      for (const [edad, duda, filas] of edades) {
+        const r = filas.filter(([us, t]) => va(us.map(u => llano(u[0])), ...us.map(u => u[0]), t, edad, g)); if (!r.length) continue;
+        if (edad) f.push(el('h4', '', edad, ...(duda ? [el('small', '', ' Edad sin comprobar: la lámina no la deja clara.')] : [])));
+        f.push(el('ul', 'ly-filas', ...r.map(([us, t]) => { hay += us.length; const s = us.some(u => !/^\d/.test(u[0])); return el('li', us.length > 1 ? 'ly-muchas' : s ? 'ly-letras' : '', el('span', 'ly-unis', ...us.map(u => casilla(u, s))), el('span', '', ...(s ? [el('b', 'ly-simbolo', rotular(us.map(u => u[0]).join(' ')))] : []), t)); })));
+      }
+      if (f.length) l.push(el('h3', '', g), ...f);
+    }
+    if (!num) for (const [g, ss] of j.s) { const r = ss.filter(([t]) => va([], t, g)); if (r.length) { hay += r.length; l.push(el('h3', '', g), el('ul', 'ly-filas ly-signos', ...r.map(([t, s]) => el('li', '', signo(s, escala), el('span', '', rotular(t)))))); } }
+    $('ly-lista').replaceChildren(...l); $('ly-nada').textContent = hay ? '' : 'No hay nada con eso en esta leyenda.'; $('ly-nada').hidden = !!hay;
+  }
   const medir = u => new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok([i.naturalWidth, i.naturalHeight]); i.onerror = () => mal(new Error('imagen')); i.src = u; });
   function limpiar() { if (dibujo) dibujo.remove(); dibujo = null; if (libre) URL.revokeObjectURL(libre); libre = ''; }
-  async function mostrar() {
-    const n = ++turno, [clave, rotulo, , distinta] = hoja.l[+elige.value || 0];
-    limpiar(); di('Cargando la leyenda…');
+  async function pieza(u0) { return await ZONAS.suelta(u0) || fetch(u0).then(r => { if (!r.ok) throw new Error('respuesta ' + r.status); return r.blob(); }); }
+  function modo(digital) { $('ly-digital').hidden = !digital; caja.hidden = !!digital; $('ly-autores').textContent = autores + (digital ? ' Modificado: textos, colores y signos pasados a digital a partir de la lámina, con tildes y abreviaturas corregidas. Las edades se han leído en el cuadro de la lámina.' : ' Modificado: imagen recortada y comprimida.'); }
+  async function mostrar(imagen) {
+    const n = ++turno, [clave, rotulo, , distinta, digital] = hoja.l[+elige.value || 0];
+    limpiar(); datos = null; di('Cargando la leyenda…'); $('ly-cambia').hidden = !digital; $('ly-cambia').textContent = imagen === true ? 'Ver la leyenda digital' : 'Ver la lámina original';
     $('ly-h').textContent = `Leyenda de la hoja ${hoja.l.length > 1 || !/ y /.test(hoja.n) ? rotulo : hoja.n}`;
     $('ly-color').hidden = !distinta;
-    let u = '';
+    if (digital && imagen !== true) try {
+      const j = JSON.parse(await (await pieza(ZONAS.urlDigital(clave))).text()); if (n !== turno) return;
+      datos = j; modo(true); $('ly-busca').value = ''; pintar(j, ''); $('ly-digital').scrollTop = 0; di(''); return;
+    } catch (e) { if (n !== turno) return; $('ly-cambia').textContent = 'Ver la leyenda digital'; }   /* si falla, queda la lámina */
+    modo(false); let u = '';
     try {
-      const u0 = ZONAS.urlLeyenda(clave), g = await ZONAS.suelta(u0), b = g || await fetch(u0).then(r => { if (!r.ok) throw new Error('respuesta ' + r.status); return r.blob(); });
+      const b = await pieza(ZONAS.urlLeyenda(clave));
       u = URL.createObjectURL(b); const [an, al] = await medir(u);
       if (n !== turno) { URL.revokeObjectURL(u); return; }
       libre = u; const c = [[-al, 0], [0, an]];
@@ -31,10 +75,12 @@ const LEYENDAS = (() => {
   boton.addEventListener('click', () => {
     if (!hoja) return;
     elige.replaceChildren(...hoja.l.map(([, r], i) => new Option(`Hoja ${r}`, i))); $('ly-varias').hidden = hoja.l.length < 2;
-    $('ly-autores').textContent = `${$('ub-mapa-autores').textContent} Origen de los datos: ©CN Instituto Geológico y Minero de España (IGME), MAGNA 50, 2.ª serie. Modificado: imagen recortada y comprimida.`;
+    autores = `${$('ub-mapa-autores').textContent} Origen de los datos: ©CN Instituto Geológico y Minero de España (IGME), MAGNA 50, 2.ª serie.`;
     dlg.showModal(); mostrar();
   });
-  elige.addEventListener('change', mostrar);
+  elige.addEventListener('change', () => mostrar());
+  $('ly-cambia').addEventListener('click', () => mostrar(!!datos));
+  $('ly-busca').addEventListener('input', () => { if (datos) { pintar(datos, $('ly-busca').value); $('ly-digital').scrollTop = 0; } });
   $('ly-x').addEventListener('click', () => dlg.close());
   dlg.addEventListener('close', () => { turno++; limpiar(); });
   window.addEventListener('resize', () => { if (dlg.open && visor) visor.invalidateSize(); });

@@ -23,7 +23,7 @@ Las condiciones del IGME permiten reproducir, transformar y distribuir sus datos
 
 ## Leyendas de las hojas
 
-`docs/mapa/l/` (fuera de Git; se publica con el mapa) se genera con `herramientas/mapa/leyendas.py`: la parte izquierda de la lámina de cada hoja MAGNA 50 del **CN Instituto Geológico y Minero de España (IGME)**, con la leyenda y los signos convencionales. **Modificado:** recortada y comprimida; no se cambia ni se reescribe nada. Mismas condiciones y autores que el mapa. En unas 50 hojas el mapa y la lámina del IGME tienen colores distintos, y la app lo avisa.
+`docs/mapa/l/` (fuera de Git; se publica con el mapa) se genera con `herramientas/mapa/leyendas.py`: la parte izquierda de la lámina de cada hoja MAGNA 50 del **CN Instituto Geológico y Minero de España (IGME)**, con la leyenda y los signos convencionales. **Modificado:** recortada y comprimida; no se cambia ni se reescribe nada. Algunas hojas tienen además una versión digital (`.json`, de `herramientas/mapa/digital.py`): textos copiados de la lámina, con tildes y abreviaturas corregidas; edades leídas en su cuadro cronológico; colores, tramas y signos redibujados a partir de ella. La lámina original sigue a un botón. Mismas condiciones y autores que el mapa. En unas 50 hojas el mapa y la lámina del IGME tienen colores distintos, y la app lo avisa.
 
 ## Indicios mineros
 
