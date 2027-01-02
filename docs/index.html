@@ -39,6 +39,7 @@
 <script defer src="vendor/leaflet.js"></script>
 <script defer src="js/zonas.js"></script>
 <script defer src="js/mapa.js"></script>
+<script defer src="js/indicios.js"></script>
 <script defer src="js/pantalla_zonas.js"></script>
 <script defer src="js/libreta.js"></script>
 <script defer src="js/ubicacion.js"></script>
@@ -128,7 +129,7 @@
       <button class="btn" id="zn-parar" type="button" hidden>Parar la descarga</button>
       <h3>Zonas guardadas</h3>
       <ul id="zn-lista"></ul>
-      <p class="hint">Sin cobertura verás el mapa, los límites, tu posición y tu libreta. La ficha de la roca necesita conexión, salvo en los puntos que ya hayas consultado.</p>
+      <p class="hint">Sin cobertura verás el mapa, los límites, los indicios mineros, tu posición y tu libreta. La ficha de la roca necesita conexión, salvo en los puntos que ya hayas consultado.</p>
     </div>
   </dialog>
   <p id="al-aviso" class="banner no" role="alert" hidden></p>
@@ -484,8 +485,15 @@
         <div class="lb-barra"><button class="btn" id="lb-aqui" type="button">Anotar donde estoy</button><button class="btn" id="lb-abrir" type="button">Mi libreta</button></div>
         <p id="lb-estado" class="hint" role="status" aria-live="polite" hidden></p>
         <div id="ub-mapa-caja" class="ub-mapa-caja" hidden>
-          <div class="ub-mapa-cab"><b id="ub-mapa-hoja"></b><label class="ub-mapa-lim"><input type="checkbox" id="ub-limites" checked> Límites</label></div>
+          <div class="ub-mapa-cab"><b id="ub-mapa-hoja"></b><div class="ub-mapa-capas"><label class="ub-mapa-lim"><input type="checkbox" id="ub-limites" checked> Límites</label><label class="ub-mapa-lim"><input type="checkbox" id="in-ver" autocomplete="off"> Indicios mineros</label></div></div>
           <div id="ub-mapa" class="ub-mapa" role="region" aria-label="Mapa geológico"></div>
+          <div id="in-caja" class="in-caja" hidden>
+            <div class="fld"><label for="in-filtro">Sustancia</label><select id="in-filtro" autocomplete="off"><option value="">Todas</option></select></div>
+            <p id="in-cuenta" class="hint" role="status" aria-live="polite"></p>
+            <details><summary>Qué significan las siglas</summary><ul id="in-siglas" class="in-siglas"></ul></details>
+            <p class="hint">El inventario no tiene puntos en Canarias, Valladolid, Ceuta ni Melilla. Que no haya puntos no significa que no haya minerales.</p>
+            <p class="foot" id="in-fuente"></p>
+          </div>
           <p id="ub-mapa-yo" class="hint" role="status" aria-live="polite" hidden></p>
           <p id="ub-sinred" class="note" hidden>Sin conexión: solo se ven las zonas que hayas guardado.</p>
           <div><button class="btn" id="zn-abrir" type="button">Usar sin conexión</button></div>

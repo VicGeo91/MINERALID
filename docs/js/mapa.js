@@ -4,7 +4,7 @@
 const MAPA = (() => {
   const RAIZ = ZONAS.RAIZ, TABLA = 683;   /* enteros al principio de cada paquete: ver teselas.py */
   const caja = $('ub-mapa'), marco = $('ub-mapa-caja');
-  let mapa = null, datos = null, limites = null, punto = null, circulo = null, ultimo = '', pendiente = null;
+  let mapa = null, datos = null, limites = null, punto = null, circulo = null, ultimo = '', pendiente = null, avisar = null;
   const MENORES = /^(de|del|la|las|el|los|y|en|a)$/;
   const nombre = t => t.toLowerCase().split(' ').map((p, i) => (i && MENORES.test(p) ? p : p.replace(/^\p{L}/u, c => c.toUpperCase()))).join(' ');
   const dentro = (c, p) => p.lon >= c[0] && p.lat >= c[1] && p.lon <= c[2] && p.lat <= c[3];
@@ -69,6 +69,7 @@ const MAPA = (() => {
     mapa.fitBounds([[36, -9.3], [43.8, 3.3]]);   /* la Península; a las islas se llega moviendo el mapa */
     pintarPuntos(); pintarZonas(); mapa.on('zoomend', pintarZonas);
     if (pendiente) { const p = pendiente; pendiente = null; marcar(p); }
+    if (avisar) avisar(mapa);
   }
   /* Tocar no consulta directamente: así no se envía nada al IGME por un toque sin querer */
   function preguntar(p) {
@@ -158,5 +159,5 @@ const MAPA = (() => {
     new ResizeObserver(() => { if (!caja.clientWidth) return; if (mapa) mapa.invalidateSize(); else crear(); }).observe(caja);
   }
   document.addEventListener('DOMContentLoaded', preparar);
-  return { marcar, hoja, nombre, puntos, ver, posicion, zonas, vista, lugar, encuadrar, datos: () => datos };
+  return { marcar, hoja, nombre, puntos, ver, posicion, zonas, vista, lugar, encuadrar, alCrear: f => { avisar = f; if (mapa) f(mapa); }, datos: () => datos };
 })();

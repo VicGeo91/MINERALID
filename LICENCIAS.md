@@ -21,6 +21,10 @@
 
 Las condiciones del IGME permiten reproducir, transformar y distribuir sus datos, también con fines comerciales, si se cita el origen y a los autores, no se altera su sentido y no se sugiere que el IGME apoya la app: https://info.igme.es/media/Pdfs/LicUsoIGME_GENERICA_2022.pdf
 
+## Indicios mineros
+
+`docs/datos/indicios.json` se genera con `herramientas/mapa/indicios.py` a partir de la BDMIN, Base de Datos de Recursos Minerales, del **CN Instituto Geológico y Minero de España (IGME)**, con las mismas condiciones que el mapa. Última revisión del servicio: marzo de 2015. No se cambia ningún dato; se dejan fuera los puntos cuyas coordenadas caen a más de 10 km de la provincia que indica su ficha.
+
 ## Datos consultados en línea
 
 La pantalla de Ubicación consulta punto a punto los servicios de mapas del **CN Instituto Geológico y Minero de España (IGME)**: GEODE, MAGNA 50 (2.ª serie) y BDMIN. No se incluyen en este repositorio. Condiciones: https://www.igme.es/condiciones-de-uso/ (citar la fuente, no alterar el sentido de los datos y no sugerir que el IGME respalda la app).

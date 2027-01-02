@@ -248,6 +248,22 @@ main, main > *, .wrap > * { min-width: 0; max-width: 100%; }
 .ub-mapa-cab b { font-weight: 600; }
 .ub-mapa-lim { display: flex; align-items: center; gap: 8px; min-height: 44px; white-space: nowrap; }
 .ub-mapa-lim input { width: 20px; height: 20px; accent-color: var(--accent); }
+.ub-mapa-cab { flex-wrap: wrap; }
+.ub-mapa-capas { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.in-caja { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.in-caja select { width: 100%; max-width: 420px; min-height: 44px; }
+.in-caja summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--accent); }
+.in-siglas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 8px 16px; }
+.in-siglas li { display: flex; align-items: center; gap: 10px; }
+.in-marca { display: grid; place-items: center; }
+.in-marca b, .in-siglas b { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid #FFFFFF; border-radius: 50%; box-shadow: 0 0 0 1px #1A1F24; color: #FFFFFF; font: 600 12px/1 var(--font-text); }
+.in-marca b.in-varios { width: auto; min-width: 34px; height: 28px; padding: 0 7px; border-radius: 8px; border-color: #1A1F24; background: #FFFFFF; color: #1A1F24; font-size: 13px; }
+.in-ficha { display: grid; gap: 8px; }
+.in-ficha > b { font-size: 1.05rem; font-weight: 600; }
+.in-ficha dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 10px; margin: 0; overflow-wrap: anywhere; }
+.in-ficha dt, .in-ficha small { color: var(--muted); }
+.in-ficha dd { margin: 0; }
+.in-ficha .btn { min-height: 44px; text-align: left; }
 .ub-mapa { height: 520px; max-height: 70vh; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; isolation: isolate; }
 .ub-mapa.leaflet-container { background: var(--surface); font: inherit; }
 .ub-mapa.leaflet-container a.leaflet-control-zoom-in, .ub-mapa.leaflet-container a.leaflet-control-zoom-out { width: 44px; height: 44px; line-height: 44px; color: #1A1F24; background: #FFFFFF; }

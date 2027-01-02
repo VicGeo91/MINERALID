@@ -64,8 +64,9 @@ const IGME = (() => {
     return { hoja: h ? { n: limpio(h.attributes['nº de hoja']) + limpio(h.attributes.Bis), nombre: limpio(h.attributes.Nombre) } : null, rocas };
   }
   function leerIndicios(j, p) {
-    return (j.features || []).map(f => f.attributes).filter(a => isFinite(a.X) && isFinite(a.Y) && a.X != null).map(a => {
-      const q = { lat: a.Y, lon: a.X };
+    /* Los campos X e Y del IGME mezclan grados y metros: la posición buena es la geometría */
+    return (j.features || []).filter(f => f.geometry && isFinite(f.geometry.x) && isFinite(f.geometry.y) && f.geometry.x != null).map(f => {
+      const a = f.attributes, q = { lat: f.geometry.y, lon: f.geometry.x };
       return { nombre: limpio(a.Nombre_mina), sustancia: limpio(a.Sustancia), asociacion: limpio(a.Asociacion_mineral), forma: limpio(a.Morfologia), municipio: limpio(a.Municipio), m: Math.round(distancia(p, q)), rumbo: rumbo(p, q) };
     }).sort((a, b) => a.m - b.m);
   }
@@ -73,7 +74,7 @@ const IGME = (() => {
   const consultas = {
     geode: async p => leerGeode(...await Promise.all([pedir(GEODE + '/identify', identificar(p, '8,9', 0), 10000), pedir(GEODE + '/identify', identificar(p, '8', Math.min(300, Math.max(CERCA_M, p.error || 0))), 10000)])),
     magna: async p => leerMagna(await pedir(MAGNA + '/identify', identificar(p, '0,11', 0), 30000)),
-    indicios: async p => leerIndicios(await pedir(INDICIOS + '/query', { geometry: `${p.lon},${p.lat}`, geometryType: 'esriGeometryPoint', inSR: 4326, distance: RADIO_KM * 1000, units: 'esriSRUnit_Meter', spatialRel: 'esriSpatialRelIntersects', outFields: 'Nombre_mina,X,Y,Asociacion_mineral,Morfologia,Sustancia,Municipio', returnGeometry: false }), p)
+    indicios: async p => leerIndicios(await pedir(INDICIOS + '/query', { geometry: `${p.lon},${p.lat}`, geometryType: 'esriGeometryPoint', inSR: 4326, distance: RADIO_KM * 1000, units: 'esriSRUnit_Meter', spatialRel: 'esriSpatialRelIntersects', outFields: 'Nombre_mina,Asociacion_mineral,Morfologia,Sustancia,Municipio', returnGeometry: true, outSR: 4326 }), p)
   };
   return { RADIO_KM, CERCA_M, limpio, edades, leerCoordenadas, distancia, rumbo, leerGeode, leerMagna, leerIndicios, consultas };
 })();
