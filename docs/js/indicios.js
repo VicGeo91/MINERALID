@@ -38,7 +38,7 @@ const INDICIOS = (() => {
   const num = n => n.toLocaleString('es-ES', { useGrouping: 'always' }), nuevo = (e, t, c) => { const x = document.createElement(e); if (t) x.textContent = t; if (c) x.className = c; return x; };
   const titulo = p => p.sustancias.join(', ') || p.grupo;
   const sitio = p => (p.municipio ? `${p.municipio} (${MAPA.nombre(p.provincia)})` : MAPA.nombre(p.provincia));
-  const globo = (p, d) => L.popup({ closeButton: false, minWidth: 200, maxWidth: 240, maxHeight: 360, offset: [0, -8], autoPanPaddingTopLeft: [62, 8], autoPanPaddingBottomRight: [8, 8] }).setLatLng([p.lat, p.lon]).setContent(d).openOn(mapa);
+  const globo = (p, d) => { d.append(MAPA.cerrar()); return L.popup({ closeButton: false, minWidth: 200, maxWidth: 240, maxHeight: 360, offset: [0, -8], autoPanPaddingTopLeft: [62, 8], autoPanPaddingBottomRight: [8, 8] }).setLatLng([p.lat, p.lon]).setContent(d).openOn(mapa); };
 
   function ficha(p) {
     const d = nuevo('div', '', 'in-ficha'), l = nuevo('dl');

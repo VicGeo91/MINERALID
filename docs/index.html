@@ -38,6 +38,7 @@
 <script defer src="js/minerales.js"></script>
 <script defer src="vendor/leaflet.js"></script>
 <script defer src="js/zonas.js"></script>
+<script defer src="js/leyendas.js"></script>
 <script defer src="js/mapa.js"></script>
 <script defer src="js/indicios.js"></script>
 <script defer src="js/pantalla_zonas.js"></script>
@@ -129,8 +130,15 @@
       <button class="btn" id="zn-parar" type="button" hidden>Parar la descarga</button>
       <h3>Zonas guardadas</h3>
       <ul id="zn-lista"></ul>
-      <p class="hint">Sin cobertura verás el mapa, los límites, los indicios mineros, tu posición y tu libreta. La ficha de la roca necesita conexión, salvo en los puntos que ya hayas consultado.</p>
+      <p class="hint">Sin cobertura verás el mapa, las leyendas, los límites, los indicios mineros, tu posición y tu libreta. La ficha de la roca necesita conexión, salvo en los puntos que ya hayas consultado.</p>
     </div>
+  </dialog>
+  <dialog id="ly-dlg" aria-labelledby="ly-h">
+    <div class="rc-guia-cab"><h2 id="ly-h">Leyenda</h2><button class="btn" id="ly-x" type="button">Cerrar</button></div>
+    <div id="ly-varias" class="ly-varias" hidden><label for="ly-elige">Esta parte del mapa une varias hojas. Ver la de</label><select id="ly-elige" autocomplete="off"></select></div>
+    <p id="ly-color" class="note" hidden>En esta hoja, el IGME usa colores distintos en el mapa y en la lámina de la leyenda. Guíate por los números de las unidades, no por el color.</p>
+    <div class="ly-marco"><div id="ly-vista" class="ub-mapa" role="region" aria-label="Imagen de la leyenda"></div><p id="ly-msg" role="status" aria-live="polite"></p></div>
+    <p id="ly-autores" class="foot"></p>
   </dialog>
   <p id="al-aviso" class="banner no" role="alert" hidden></p>
   <dialog id="al-dlg" aria-labelledby="al-h">
@@ -485,7 +493,7 @@
         <div class="lb-barra"><button class="btn" id="lb-aqui" type="button">Anotar donde estoy</button><button class="btn" id="lb-abrir" type="button">Mi libreta</button></div>
         <p id="lb-estado" class="hint" role="status" aria-live="polite" hidden></p>
         <div id="ub-mapa-caja" class="ub-mapa-caja" hidden>
-          <div class="ub-mapa-cab"><b id="ub-mapa-hoja"></b><div class="ub-mapa-capas"><label class="ub-mapa-lim"><input type="checkbox" id="ub-limites" checked> Límites</label><label class="ub-mapa-lim"><input type="checkbox" id="in-ver" autocomplete="off"> Indicios mineros</label></div></div>
+          <div class="ub-mapa-cab"><div class="ub-mapa-tit"><b id="ub-mapa-hoja"></b><button class="btn" id="ly-abrir" type="button" hidden>Ver leyenda</button></div><div class="ub-mapa-capas"><label class="ub-mapa-lim"><input type="checkbox" id="ub-limites" checked> Límites</label><label class="ub-mapa-lim"><input type="checkbox" id="in-ver" autocomplete="off"> Indicios mineros</label></div></div>
           <div id="ub-mapa" class="ub-mapa" role="region" aria-label="Mapa geológico"></div>
           <div id="in-caja" class="in-caja" hidden>
             <div class="fld"><label for="in-filtro">Sustancia</label><select id="in-filtro" autocomplete="off"><option value="">Todas</option></select></div>
@@ -504,7 +512,7 @@
         </div>
         <p id="ub-msg" class="banner" role="status" aria-live="polite" hidden></p>
         <div id="ub-res" class="ub-res" hidden>
-          <p class="sum" id="ub-punto"></p>
+          <div class="ub-mapa-cab"><p class="sum" id="ub-punto"></p><button class="btn" id="ub-cerrar" type="button">Cerrar</button></div>
           <div class="ub-caja"><h3 id="ub-titulo">Unidad geológica (GEODE)</h3><div id="ub-geode" class="ub-geode" aria-live="polite"></div><div id="ub-aviso" class="note" hidden></div></div>
           <div class="ub-caja" id="ub-min-caja" hidden><h3>Minerales esperables</h3><div id="ub-minerales" class="ub-min"></div></div>
           <div class="ub-caja"><h3>MAGNA 50</h3><div id="ub-magna"></div></div>

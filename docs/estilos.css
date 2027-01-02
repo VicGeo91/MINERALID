@@ -307,6 +307,22 @@ main, main > *, .wrap > * { min-width: 0; max-width: 100%; }
 .lb-marca text { font: 700 14px var(--font-text); text-anchor: middle; fill: #111111; stroke: #FFFFFF; stroke-width: 4px; paint-order: stroke; }
 .ub-mapa .ub-yo { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; background: #FFFFFF; border: 2px solid rgb(0 0 0 / 0.2); border-radius: 4px; }
 .ub-yo svg { fill: none; stroke: #1A1F24; stroke-width: 2; stroke-linecap: round; }
+.ub-pregunta { display: flex; flex-wrap: wrap; gap: 8px; } .ub-pregunta p { flex: 1 0 100%; }
+.ub-mapa .leaflet-popup-content .ub-pregunta p { margin: 0; }
+.ub-mapa-tit { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.ub-mapa .ub-quitar { background: #FFFFFF; color: #1A1F24; border: 2px solid rgb(0 0 0 / 0.2); }
+#ub-cerrar, #ly-abrir, .ub-mapa .ub-quitar, .ub-mapa .leaflet-popup-content .btn { min-height: 44px; }
+#ly-dlg { inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: var(--surface); color: var(--ink); }
+#ly-dlg[open] { display: flex; flex-direction: column; }
+#ly-dlg .rc-guia-cab { padding: 8px 16px; }
+#ly-dlg .note { margin: 8px 16px; }
+#ly-dlg .foot { margin: 0; padding: 8px 16px; max-height: 22dvh; overflow: auto; }
+.ly-varias { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 16px; }
+.ly-varias select { min-height: 44px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; }
+.ly-marco { position: relative; flex: 1 1 0; min-height: 0; }
+#ly-vista { position: absolute; inset: 0; height: auto; max-height: none; border: 0; border-radius: 0; }
+#ly-vista.leaflet-container { background: #FFFFFF; }
+#ly-msg { position: absolute; top: 40%; left: 16px; right: 16px; z-index: 1; margin: 0; text-align: center; color: #1A1F24; }
 #zn-dlg progress { width: 100%; height: 12px; accent-color: var(--accent); }
 #zn-dlg h3 { margin: 4px 0 0; font-size: 1rem; }
 .ocupado #zn-form, .ocupado #zn-lista .btn { pointer-events: none; opacity: 0.5; }

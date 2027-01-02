@@ -21,6 +21,10 @@
 
 Las condiciones del IGME permiten reproducir, transformar y distribuir sus datos, también con fines comerciales, si se cita el origen y a los autores, no se altera su sentido y no se sugiere que el IGME apoya la app: https://info.igme.es/media/Pdfs/LicUsoIGME_GENERICA_2022.pdf
 
+## Leyendas de las hojas
+
+`docs/mapa/l/` (fuera de Git; se publica con el mapa) se genera con `herramientas/mapa/leyendas.py`: la parte izquierda de la lámina de cada hoja MAGNA 50 del **CN Instituto Geológico y Minero de España (IGME)**, con la leyenda y los signos convencionales. **Modificado:** recortada y comprimida; no se cambia ni se reescribe nada. Mismas condiciones y autores que el mapa. En unas 50 hojas el mapa y la lámina del IGME tienen colores distintos, y la app lo avisa.
+
 ## Indicios mineros
 
 `docs/datos/indicios.json` se genera con `herramientas/mapa/indicios.py` a partir de la BDMIN, Base de Datos de Recursos Minerales, del **CN Instituto Geológico y Minero de España (IGME)**, con las mismas condiciones que el mapa. Última revisión del servicio: marzo de 2015. No se cambia ningún dato; se dejan fuera los puntos cuyas coordenadas caen a más de 10 km de la provincia que indica su ficha.

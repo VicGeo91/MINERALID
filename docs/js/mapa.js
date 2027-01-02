@@ -4,7 +4,7 @@
 const MAPA = (() => {
   const RAIZ = ZONAS.RAIZ, TABLA = 683;   /* enteros al principio de cada paquete: ver teselas.py */
   const caja = $('ub-mapa'), marco = $('ub-mapa-caja');
-  let mapa = null, datos = null, limites = null, punto = null, circulo = null, ultimo = '', pendiente = null, avisar = null;
+  let mapa = null, datos = null, limites = null, quitar = null, punto = null, circulo = null, ultimo = '', pendiente = null, avisar = null;
   const MENORES = /^(de|del|la|las|el|los|y|en|a)$/;
   const nombre = t => t.toLowerCase().split(' ').map((p, i) => (i && MENORES.test(p) ? p : p.replace(/^\p{L}/u, c => c.toUpperCase()))).join(' ');
   const dentro = (c, p) => p.lon >= c[0] && p.lat >= c[1] && p.lon <= c[2] && p.lat <= c[3];
@@ -50,7 +50,7 @@ const MAPA = (() => {
   function citar() {
     const c = mapa.getCenter(), h = hoja({ lat: c.lat, lon: c.lng });
     $('ub-mapa-autores').textContent = h ? `${titulo(h)}. ${h.autores ? `Autores: ${h.autores}.` : 'El IGME no indica los autores en la ficha de esta hoja.'}` : '';
-    $('ub-mapa-hoja').textContent = h ? titulo(h) : 'Sin hoja MAGNA en el centro del mapa';
+    $('ub-mapa-hoja').textContent = h ? titulo(h) : 'Sin hoja MAGNA en el centro del mapa'; LEYENDAS.de(h);
   }
   function crear() {
     const z = datos.caja, zona = L.latLngBounds([z[1], z[0]], [z[3], z[2]]);
@@ -59,6 +59,8 @@ const MAPA = (() => {
     const yo = L.control({ position: 'topleft' });
     yo.onAdd = () => { const b = L.DomUtil.create('button', 'btn ub-yo'); b.type = 'button'; b.title = 'Ver mi posición'; b.setAttribute('aria-label', 'Ver mi posición'); b.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>'; L.DomEvent.disableClickPropagation(b); b.addEventListener('click', seguir); return b; };
     yo.addTo(mapa);
+    quitar = L.control({ position: 'topright' });
+    quitar.onAdd = () => { const b = L.DomUtil.create('button', 'btn ub-quitar'); b.type = 'button'; b.textContent = 'Cerrar'; b.title = 'Quitar el punto consultado'; L.DomEvent.disableClickPropagation(b); b.addEventListener('click', () => UBICACION.cerrar()); return b; };
     L.control.scale({ imperial: false }).addTo(mapa);
     const capa = (n, o) => crearCapa(n, Object.assign({ bounds: zona, minZoom: datos.zmin, maxZoom: datos.zmax + 2, maxNativeZoom: datos.zmax }, o));
     capa(0).addTo(mapa);
@@ -71,15 +73,17 @@ const MAPA = (() => {
     if (pendiente) { const p = pendiente; pendiente = null; marcar(p); }
     if (avisar) avisar(mapa);
   }
+  /* Los mensajes del mapa se quitan sin tener que tocar otro punto */
+  function cerrar() { const c = document.createElement('button'); c.type = 'button'; c.className = 'btn'; c.textContent = 'Cerrar'; c.addEventListener('click', e => { e.stopPropagation(); mapa.closePopup(); caja.focus({ preventScroll: true }); }); return c; }
   /* Tocar no consulta directamente: así no se envía nada al IGME por un toque sin querer */
   function preguntar(p) {
-    const d = document.createElement('div'), h = hoja(p), b = document.createElement('button'), t = document.createElement('p');
+    const d = L.DomUtil.create('div', 'ub-pregunta'), h = hoja(p), b = document.createElement('button'), t = document.createElement('p');
     t.textContent = h ? titulo(h) : 'Sin hoja MAGNA aquí';
     b.type = 'button'; b.className = 'btn primary'; b.textContent = 'Qué roca hay aquí';
     b.addEventListener('click', () => { mapa.closePopup(); UBICACION.consultar(p); });
     const a = document.createElement('button'); a.type = 'button'; a.className = 'btn'; a.textContent = 'Anotar este punto';
     a.addEventListener('click', () => { mapa.closePopup(); PANTALLA_LIBRETA.nuevo(p); });
-    d.append(t, b, a); L.popup({ closeButton: false, minWidth: 180, maxWidth: 240 }).setLatLng([p.lat, p.lon]).setContent(d).openOn(mapa);
+    d.append(t, b, a, cerrar()); L.popup({ closeButton: false, minWidth: 180, maxWidth: 240, autoPanPaddingTopLeft: [62, 8], autoPanPaddingBottomRight: [8, 8] }).setLatLng([p.lat, p.lon]).setContent(d).openOn(mapa);
   }
   /* Señala el punto consultado; el círculo es la precisión del GPS */
   function marcar(p) {
@@ -87,12 +91,12 @@ const MAPA = (() => {
     const k = p ? `${p.lat},${p.lon}` : '';
     if (k === ultimo) return;
     ultimo = k;
-    [punto, circulo].forEach(x => x && x.remove()); punto = circulo = null;
+    [punto, circulo].forEach(x => x && x.remove()); punto = circulo = null; quitar.remove();
     $('ub-mapa-fuera').hidden = !p || !!hoja(p);
     if (!p || !hoja(p)) return;
     if (p.error) circulo = L.circle([p.lat, p.lon], { radius: p.error, color: '#234E9B', weight: 1, fillOpacity: 0.12, interactive: false }).addTo(mapa);
     punto = L.marker([p.lat, p.lon], { interactive: false, keyboard: false, icon: L.divIcon({ className: 'ub-pin', iconSize: [22, 22] }) }).addTo(mapa);
-    mapa.setView([p.lat, p.lon], Math.max(mapa.getZoom(), datos.zmax), { animate: false });
+    quitar.addTo(mapa); mapa.setView([p.lat, p.lon], Math.max(mapa.getZoom(), datos.zmax), { animate: false });
   }
   $('ub-limites').addEventListener('change', e => { if (limites) { if (e.target.checked) limites.addTo(mapa); else limites.remove(); } });
 
@@ -159,5 +163,5 @@ const MAPA = (() => {
     new ResizeObserver(() => { if (!caja.clientWidth) return; if (mapa) mapa.invalidateSize(); else crear(); }).observe(caja);
   }
   document.addEventListener('DOMContentLoaded', preparar);
-  return { marcar, hoja, nombre, puntos, ver, posicion, zonas, vista, lugar, encuadrar, alCrear: f => { avisar = f; if (mapa) f(mapa); }, datos: () => datos };
+  return { marcar, cerrar, hoja, nombre, puntos, ver, posicion, zonas, vista, lugar, encuadrar, alCrear: f => { avisar = f; if (mapa) f(mapa); }, datos: () => datos };
 })();

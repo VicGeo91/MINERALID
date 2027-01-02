@@ -117,7 +117,10 @@ const UBICACION = (() => {
     const b = e.target.closest('[data-punto]'); if (!b) return;
     turno++; $('ub-gps').disabled = false; actual = leer()[+b.dataset.punto]; todos = false; msg(''); pintar(); $('ub-res').scrollIntoView({ block: 'start' });
   });
+  /* Quita lo consultado y deja el mapa limpio; el punto sigue en la lista de guardados */
+  function cerrar() { turno++; $('ub-gps').disabled = false; actual = null; todos = false; msg(''); pintar(); }
+  $('ub-cerrar').addEventListener('click', () => { cerrar(); const m = $('ub-mapa-caja'); if (!m.hidden) m.scrollIntoView({ block: 'start' }); });
   $('ub-borrar').addEventListener('click', () => { if (window.confirm('¿Borrar los puntos guardados en este dispositivo?')) { escribir([]); pintarGuardados(); } });
   pintarGuardados();
-  return { aqui, consultar, leer, coord, dist, aviso: () => $('ub-msg').textContent };
+  return { aqui, consultar, cerrar, leer, coord, dist, aviso: () => $('ub-msg').textContent };
 })();
