@@ -1,5 +1,5 @@
 /* MineralID · «Ver leyenda»: la leyenda de cada hoja MAGNA, a pantalla completa. Si está digitalizada se abre como lista
-   (mapa/l/<clave>.json, de herramientas/mapa/digital.py); si no, o si se pide, la imagen original (.webp, de leyendas.py). */
+   (mapa/l/<clave>.json, de herramientas/mapa/digital.py; con «b», versión rápida de base.py: solo número y descripción); si no, o si se pide, la imagen original (.webp, de leyendas.py). */
 'use strict';
 const LEYENDAS = (() => {
   const dlg = $('ly-dlg'), caja = $('ly-vista'), elige = $('ly-elige'), boton = $('ly-abrir');
@@ -17,6 +17,7 @@ const LEYENDAS = (() => {
     return pila.at(-1);
   }
   function casilla([n, color, an, al, tinta, d], simbolo) {
+    if (!color) return el('span', 'ly-uni', el('b', '', n));
     const filon = an === 'dique', s = SVG('svg', { class: 'ly-casilla', viewBox: an && !filon ? `0 0 ${an} ${al}` : '0 0 48 32', preserveAspectRatio: 'xMidYMid slice', 'aria-hidden': 'true' });
     s.append(SVG('rect', { width: '100%', height: '100%', fill: filon ? '#FFFFFF' : color }));
     if (filon) s.append(SVG('path', { d: 'M26 0H44L22 32H4z', fill: color })); else if (d) s.append(SVG('path', { d, fill: tinta, 'fill-rule': 'evenodd' }));
@@ -36,7 +37,7 @@ const LEYENDAS = (() => {
       for (const [edad, duda, filas] of edades) {
         const r = filas.filter(([us, t]) => va(us.map(u => llano(u[0])), ...us.map(u => u[0]), t, edad, g)); if (!r.length) continue;
         if (edad) f.push(el('h4', '', edad, ...(duda ? [el('small', '', ' Edad sin comprobar: la lámina no la deja clara.')] : [])));
-        f.push(el('ul', 'ly-filas', ...r.map(([us, t]) => { hay += us.length; const s = us.some(u => !/^\d/.test(u[0])); return el('li', us.length > 1 ? 'ly-muchas' : s ? 'ly-letras' : '', el('span', 'ly-unis', ...us.map(u => casilla(u, s))), el('span', '', ...(s && us.some(u => u[0]) ? [el('b', 'ly-simbolo', rotular(us.map(u => u[0]).join(' ')))] : []), rotular(t))); })));
+        f.push(el('ul', 'ly-filas', ...r.map(([us, t, corto]) => { hay += us.length; const s = us.some(u => !/^\d/.test(u[0])); return el('li', us.length > 1 ? 'ly-muchas' : s ? 'ly-letras' : j.b ? 'ly-solo' : '', el('span', 'ly-unis', ...us.map(u => casilla(u, s))), el('span', '', ...(s && us.some(u => u[0]) ? [el('b', 'ly-simbolo', rotular(us.map(u => u[0]).join(' ')))] : []), ...(t ? [rotular(t)] : [el('small', '', 'Sin descripción en la base del IGME. Mira la lámina original.')]), ...(corto ? ['… ', el('small', '', 'Puede faltar el final.')] : []))); })));
       }
       if (f.length) l.push(el('h3', '', g), ...f);
     }
@@ -46,7 +47,7 @@ const LEYENDAS = (() => {
   const medir = u => new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok([i.naturalWidth, i.naturalHeight]); i.onerror = () => mal(new Error('imagen')); i.src = u; });
   function limpiar() { if (dibujo) dibujo.remove(); dibujo = null; if (libre) URL.revokeObjectURL(libre); libre = ''; }
   async function pieza(u0) { return await ZONAS.suelta(u0) || fetch(u0).then(r => { if (!r.ok) throw new Error('respuesta ' + r.status); return r.blob(); }); }
-  function modo(digital) { $('ly-digital').hidden = !digital; caja.hidden = !!digital; $('ly-autores').textContent = autores + (digital ? ' Modificado: textos, colores y signos pasados a digital a partir de la lámina, con tildes y abreviaturas corregidas. Las edades se han leído en el cuadro de la lámina.' : ' Modificado: imagen recortada y comprimida.'); }
+  function modo(digital) { $('ly-digital').hidden = !digital; caja.hidden = !!digital; $('ly-rapida').hidden = !(digital && datos.b); $('ly-autores').textContent = autores + (digital && datos.b ? ' Modificado: textos de su base de datos, con las tildes reparadas.' : digital ? ' Modificado: textos, colores y signos pasados a digital a partir de la lámina, con tildes y abreviaturas corregidas. Las edades se han leído en el cuadro de la lámina.' : ' Modificado: imagen recortada y comprimida.'); }
   async function mostrar(imagen) {
     const n = ++turno, [clave, rotulo, , distinta, digital] = hoja.l[+elige.value || 0];
     limpiar(); datos = null; di('Cargando la leyenda…'); $('ly-cambia').hidden = !digital; $('ly-cambia').textContent = imagen === true ? 'Ver la leyenda digital' : 'Ver la lámina original';

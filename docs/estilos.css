@@ -332,11 +332,12 @@ main, main > *, .wrap > * { min-width: 0; max-width: 100%; }
 .ly-filas { list-style: none; margin: 0; padding: 0; }
 .ly-filas li { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .ly-filas .ly-letras { grid-template-columns: 48px minmax(0, 1fr); }
+.ly-filas .ly-solo { grid-template-columns: 30px minmax(0, 1fr); } .ly-solo small { color: var(--muted); }
 .ly-filas .ly-muchas { grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .ly-unis { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .ly-uni { display: flex; align-items: center; gap: 6px; }
 .ly-casilla { flex: none; width: 48px; height: 32px; border: 1px solid #1A1F24; border-radius: 3px; }
-.ly-uni b { width: 24px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ly-uni b { min-width: 24px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .ly-simbolo { display: block; } .ly-simbolo sub, .ly-simbolo sup { font-size: 0.75em; line-height: 0; }
 .ly-filas.ly-signos li { grid-template-columns: 116px minmax(0, 1fr); }
 .ly-signo { display: grid; place-items: center; min-height: 32px; padding: 6px; background: #FFFFFF; border: 1px solid var(--line); border-radius: 4px; }
