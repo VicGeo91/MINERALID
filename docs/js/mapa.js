@@ -116,19 +116,22 @@ const MAPA = (() => {
   const ver = p => { if (mapa) mapa.setView([p.lat, p.lon], Math.max(mapa.getZoom(), datos.zmax), { animate: false }); };
 
   /* ---------- Posición por GPS: no consulta nada, funciona sin cobertura ---------- */
-  let reloj = null, yoP = null, yoC = null, centrar = false, parado = false;
+  let reloj = null, yoP = null, yoC = null, centrar = false, parado = false, ultima = null;
   const avisa = t => { $('ub-mapa-yo').textContent = t; $('ub-mapa-yo').hidden = !t; };
-  function parar() { if (reloj !== null) navigator.geolocation.clearWatch(reloj); reloj = null; }
+  function parar() { if (reloj !== null) navigator.geolocation.clearWatch(reloj); reloj = null; ultima = null; }
+  /* Si el mapa ya sigue el GPS, vale su posición: quieto, puede que no llegue otra lectura y pedirla se quedaría esperando */
+  const posicion = (ok, mal) => { if (ultima) ok(ultima); else navigator.geolocation.getCurrentPosition(ok, mal, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }); };
   function seguir() {
     if (!navigator.geolocation) { avisa('Este navegador no da la ubicación.'); return; }
     centrar = true; parar(); avisa('Buscando tu posición…');
     reloj = navigator.geolocation.watchPosition(r => {
+      ultima = r;
       const c = [r.coords.latitude, r.coords.longitude], e = r.coords.accuracy;
       if (!yoP) { yoC = L.circle(c, { radius: e, color: '#0B6E8F', weight: 1, fillOpacity: 0.12, interactive: false }).addTo(mapa); yoP = L.marker(c, { interactive: false, keyboard: false, icon: L.divIcon({ className: 'ub-pin ub-pin-yo', iconSize: [20, 20] }) }).addTo(mapa); }
       yoP.setLatLng(c); yoC.setLatLng(c).setRadius(e);
       const h = hoja({ lat: c[0], lon: c[1] }); avisa(`Estás en ${c[0].toFixed(5).replace('.', ',')}; ${c[1].toFixed(5).replace('.', ',')} (±${Math.round(e)} m)${h ? '' : '. Aquí el mapa no tiene ninguna hoja'}.`);
       if (centrar) { centrar = false; if (h) mapa.setView(c, Math.max(mapa.getZoom(), datos.zmax), { animate: false }); }
-    }, e => { if (e.code === 1) parar(); avisa(e.code === 1 ? 'La app no tiene permiso para ver tu ubicación. Actívalo en los ajustes del navegador.' : 'No se encuentra tu posición. Sal a cielo abierto y espera un momento.'); }, { enableHighAccuracy: true, timeout: 30000, maximumAge: 5000 });
+    }, e => { ultima = null; if (e.code === 1) parar(); avisa(e.code === 1 ? 'La app no tiene permiso para ver tu ubicación. Actívalo en los ajustes del navegador.' : 'No se encuentra tu posición. Sal a cielo abierto y espera un momento.'); }, { enableHighAccuracy: true, timeout: 30000, maximumAge: 5000 });
   }
   /* Con la app en segundo plano se para, para no gastar batería */
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (reloj !== null) { parar(); parado = true; } } else if (parado) { parado = false; seguir(); centrar = false; } });
@@ -155,5 +158,5 @@ const MAPA = (() => {
     new ResizeObserver(() => { if (!caja.clientWidth) return; if (mapa) mapa.invalidateSize(); else crear(); }).observe(caja);
   }
   document.addEventListener('DOMContentLoaded', preparar);
-  return { marcar, hoja, nombre, puntos, ver, zonas, vista, lugar, encuadrar, datos: () => datos };
+  return { marcar, hoja, nombre, puntos, ver, posicion, zonas, vista, lugar, encuadrar, datos: () => datos };
 })();

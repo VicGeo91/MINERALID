@@ -100,10 +100,9 @@ const UBICACION = (() => {
     const n = ++turno, b = $('ub-gps');
     b.disabled = true; msg('Buscando tu posición…');
     const fin = f => x => { b.disabled = false; if (n === turno) f(x); else listo(null); };
-    navigator.geolocation.getCurrentPosition(
+    MAPA.posicion(
       fin(r => listo(consultar({ lat: r.coords.latitude, lon: r.coords.longitude, error: r.coords.accuracy }))),
-      fin(e => { msg(e.code === 1 ? 'La app no tiene permiso para ver tu ubicación. Actívalo en los ajustes del navegador o escribe las coordenadas.' : 'No se ha podido obtener la posición. Sal a cielo abierto, prueba otra vez o escribe las coordenadas.', true); listo(null); }),
-      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+      fin(e => { msg(e.code === 1 ? 'La app no tiene permiso para ver tu ubicación. Actívalo en los ajustes del navegador o escribe las coordenadas.' : 'No se ha podido obtener la posición. Sal a cielo abierto, prueba otra vez o escribe las coordenadas.', true); listo(null); }));
   });
   $('ub-gps').addEventListener('click', aqui);
   const manual = () => {

@@ -12,8 +12,8 @@ const PANTALLA_LIBRETA = (() => {
   /* ---------- Posición ---------- */
   const gps = () => new Promise((ok, mal) => {
     if (!navigator.geolocation) { mal(new Error('Este navegador no da la ubicación.')); return; }
-    navigator.geolocation.getCurrentPosition(r => ok({ lat: +r.coords.latitude.toFixed(6), lon: +r.coords.longitude.toFixed(6), error: r.coords.accuracy }),
-      e => mal(new Error(e.code === 1 ? 'La app no tiene permiso para ver tu ubicación. Actívalo en los ajustes del navegador.' : 'No se ha podido obtener la posición. Sal a cielo abierto y prueba otra vez.')), { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+    MAPA.posicion(r => ok({ lat: +r.coords.latitude.toFixed(6), lon: +r.coords.longitude.toFixed(6), error: r.coords.accuracy }),
+      e => mal(new Error(e.code === 1 ? 'La app no tiene permiso para ver tu ubicación. Actívalo en los ajustes del navegador.' : 'No se ha podido obtener la posición. Sal a cielo abierto y prueba otra vez.')));
   });
 
   /* ---------- Ficha ---------- */
